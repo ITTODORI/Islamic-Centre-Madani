@@ -1,6 +1,14 @@
 'use client';
 
-import { Children, Fragment, isValidElement, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 export interface ScrollStackItemProps {
   children?: ReactNode;
@@ -24,6 +32,7 @@ export interface ScrollStackProps {
   smoothScroll?: boolean;
   snap?: boolean;
   useWindowScroll?: boolean;
+  maxVisibleItems?: number;
   onStackComplete?: () => void;
 }
 
@@ -40,6 +49,7 @@ interface StackSettings {
   holdDistance: number;
   smoothScroll: boolean;
   snap: boolean;
+  maxVisibleItems: number;
   onStackComplete?: () => void;
 }
 
@@ -50,14 +60,23 @@ const resolveOffset = (value: number | string, size: number) => {
   return parseFloat(text) || 0;
 };
 
-const toLength = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
+const toLength = (value: number | string) =>
+  typeof value === 'number' ? `${value}px` : value;
 
 const scrollsInside = (node: Element | null, stop: Element, delta: number) => {
-  for (let element: Element | null = node; element && element !== stop; element = element.parentElement) {
+  for (
+    let element: Element | null = node;
+    element && element !== stop;
+    element = element.parentElement
+  ) {
     if (element.scrollHeight <= element.clientHeight + 1) continue;
     const overflow = getComputedStyle(element).overflowY;
     if (overflow !== 'auto' && overflow !== 'scroll') continue;
-    if (delta > 0 ? element.scrollTop + element.clientHeight < element.scrollHeight - 1 : element.scrollTop > 0) {
+    if (
+      delta > 0
+        ? element.scrollTop + element.clientHeight < element.scrollHeight - 1
+        : element.scrollTop > 0
+    ) {
       return true;
     }
   }
@@ -67,12 +86,16 @@ const scrollsInside = (node: Element | null, stop: Element, delta: number) => {
 const CARD_SHADOW = [
   '0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08))',
   '0 -12px 40px -16px rgb(0 0 0 / 0.35)',
-  '0 24px 48px -24px rgb(0 0 0 / 0.4)'
+  '0 24px 48px -24px rgb(0 0 0 / 0.4)',
 ].join(', ');
 
-export const ScrollStackItem = ({ children, itemClassName = '', style }: ScrollStackItemProps) => (
+export const ScrollStackItem = ({
+  children,
+  itemClassName = '',
+  style,
+}: ScrollStackItemProps) => (
   <div
-    className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 [background:light-dark(#ffffff,#18181b)] [color:light-dark(#18181b,#fafafa)] will-change-transform ${itemClassName}`.trim()}
+    className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 [background:light-dark(#ffffff,#18181b)] [color:light-dark(#18181b,#fafafa)] transition-opacity duration-300 will-change-[transform,opacity] ${itemClassName}`.trim()}
     style={{ boxShadow: CARD_SHADOW, ...style }}
   >
     {children}
@@ -99,7 +122,8 @@ const ScrollStack = ({
   smoothScroll = true,
   snap = false,
   useWindowScroll = false,
-  onStackComplete
+  maxVisibleItems = 6,
+  onStackComplete,
 }: ScrollStackProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -122,7 +146,8 @@ const ScrollStack = ({
       holdDistance,
       smoothScroll,
       snap,
-      onStackComplete
+      maxVisibleItems,
+      onStackComplete,
     };
     scheduleRef.current?.();
   });
@@ -152,13 +177,19 @@ const ScrollStack = ({
 
     const readScroll = () => (windowed ? window.scrollY : root.scrollTop);
     const maxScroll = () =>
-      windowed ? document.documentElement.scrollHeight - window.innerHeight : root.scrollHeight - root.clientHeight;
+      windowed
+        ? document.documentElement.scrollHeight - window.innerHeight
+        : root.scrollHeight - root.clientHeight;
     const writeScroll = (value: number) => {
       written = value;
       target.scrollTo({ top: value, behavior: 'instant' });
     };
 
-    const write = <T extends string | number>(key: string, value: T, apply: (value: T) => void) => {
+    const write = <T extends string | number>(
+      key: string,
+      value: T,
+      apply: (value: T) => void
+    ) => {
       if (cache.get(key) === value) return false;
       cache.set(key, value);
       apply(value);
@@ -168,7 +199,7 @@ const ScrollStack = ({
     const update = () => {
       frame = 0;
       const settings = settingsRef.current;
-      const slots = (Array.from(inner.children) as HTMLElement[]).filter(child =>
+      const slots = (Array.from(inner.children) as HTMLElement[]).filter((child) =>
         child.hasAttribute('data-stack-slot')
       );
       if (!settings || !slots.length) return;
@@ -177,18 +208,19 @@ const ScrollStack = ({
       const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
       const stackTop = resolveOffset(settings.stackPosition, viewHeight);
       const offset = settings.itemStackDistance;
-      const heights = slots.map(slot => slot.offsetHeight);
-      const tops = slots.map(slot => slot.getBoundingClientRect().top);
+      const heights = slots.map((slot) => slot.offsetHeight);
+      const tops = slots.map((slot) => slot.getBoundingClientRect().top);
       const lastPin = stackTop + (slots.length - 1) * offset;
       const padTop = windowed ? 0 : stackTop;
       const endHeight =
-        settings.holdDistance + (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
+        settings.holdDistance +
+        (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
 
-      let moved = write('padTop', padTop, value => {
+      let moved = write('padTop', padTop, (value) => {
         inner.style.paddingTop = `${value}px`;
       });
       moved =
-        write('endHeight', endHeight, value => {
+        write('endHeight', endHeight, (value) => {
           end.style.height = `${value}px`;
         }) || moved;
 
@@ -201,39 +233,59 @@ const ScrollStack = ({
       reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
 
       const depths = slots.map(() => 0);
+      let leadIndex = 0;
       let lastCover = 0;
+
       for (let j = 1; j < slots.length; j++) {
         const pinBefore = viewTop + stackTop + (j - 1) * offset;
         const start = pinBefore + heights[j - 1];
         const span = Math.max(1, start - pinBefore - offset);
         const cover = Math.min(1, Math.max(0, (start - tops[j]) / span));
         for (let i = 0; i < j; i++) depths[i] += cover;
+
+        if (tops[j] <= viewTop + stackTop + heights[j] * 0.65) {
+          leadIndex = j;
+        }
         lastCover = cover;
       }
 
+      const visibleCount = Math.max(1, settings.maxVisibleItems);
+      const minVisibleIndex = Math.max(0, leadIndex - (visibleCount - 1));
       const dimStep = Math.min(Math.max(settings.dimAmount, 0), 1);
+
       slots.forEach((slot, i) => {
         const card = slot.firstElementChild as HTMLElement | null;
         if (!card) return;
         const depth = depths[i];
         const lean = Math.min(depth, 1);
-        const scale = Math.max(Math.min(settings.baseScale, 1), 1 - depth * settings.itemScale);
+        const scale = Math.max(
+          Math.min(settings.baseScale, 1),
+          1 - depth * settings.itemScale
+        );
         const tilt = -lean * settings.tiltAmount;
         const turn = lean * settings.rotationAmount * (i % 2 ? -1 : 1);
         const blur = depth * settings.blurAmount;
         const dim = 1 - Math.pow(1 - dimStep, depth);
+
+        const isInWindow = i >= minVisibleIndex && i <= leadIndex;
+
         const transform =
           depth < 0.0005
             ? ''
             : `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-        write(`transform${i}`, transform, value => {
+
+        write(`transform${i}`, transform, (value) => {
           card.style.transform = value;
         });
-        write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', value => {
+        write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', (value) => {
           card.style.filter = value;
         });
-        write(`dim${i}`, dim.toFixed(3), value => {
+        write(`dim${i}`, dim.toFixed(3), (value) => {
           card.style.setProperty('--scroll-stack-dim', value);
+        });
+        write(`opacity${i}`, isInWindow ? '1' : '0', (value) => {
+          card.style.opacity = value;
+          card.style.pointerEvents = isInWindow ? '' : 'none';
         });
       });
 
@@ -289,7 +341,9 @@ const ScrollStack = ({
       rest = 0;
       if (!settingsRef.current?.snap || gliding || pressed || !points.length) return;
       const now = readScroll();
-      const nearest = points.reduce((best, point) => (Math.abs(point - now) < Math.abs(best - now) ? point : best));
+      const nearest = points.reduce((best, point) =>
+        Math.abs(point - now) < Math.abs(best - now) ? point : best
+      );
       const gap = Math.abs(nearest - now);
       if (gap > 1 && gap < reach) glideTo(nearest);
     };
@@ -306,11 +360,22 @@ const ScrollStack = ({
 
     const onWheel = (input: Event) => {
       const event = input as WheelEvent;
-      if (!settingsRef.current?.smoothScroll || motion.matches || event.defaultPrevented || event.ctrlKey) return;
+      if (
+        !settingsRef.current?.smoothScroll ||
+        motion.matches ||
+        event.defaultPrevented ||
+        event.ctrlKey
+      )
+        return;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const page = windowed ? window.innerHeight : root.clientHeight;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? page : 1);
-      if (!delta || scrollsInside(event.target as Element | null, windowed ? document.body : root, delta)) return;
+      const delta =
+        event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? page : 1);
+      if (
+        !delta ||
+        scrollsInside(event.target as Element | null, windowed ? document.body : root, delta)
+      )
+        return;
       const base = gliding ? goal : readScroll();
       if ((delta < 0 && base <= 0) || (delta > 0 && base >= maxScroll() - 0.5)) return;
       event.preventDefault();
@@ -367,7 +432,10 @@ const ScrollStack = ({
           return (
             <Fragment key={isValidElement(child) ? (child.key ?? index) : index}>
               {index > 0 && (
-                <div aria-hidden="true" style={{ height: Math.max(0, gap), marginTop: Math.min(0, gap) }} />
+                <div
+                  aria-hidden="true"
+                  style={{ height: Math.max(0, gap), marginTop: Math.min(0, gap) }}
+                />
               )}
               <div
                 data-stack-slot=""
@@ -375,7 +443,7 @@ const ScrollStack = ({
                 style={{
                   top: `calc(${toLength(stackPosition)} + ${index * itemStackDistance}px)`,
                   marginBottom: (items.length - 1 - index) * itemStackDistance,
-                  zIndex: index + 1
+                  zIndex: index + 1,
                 }}
               >
                 {child}
