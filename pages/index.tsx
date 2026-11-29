@@ -255,6 +255,7 @@ export default function Home() {
                 baseScale={0.82}
                 itemScale={0.035}
                 dimAmount={0.22}
+                maxVisibleItems={6}
               >
                 {STACK_ITEMS.map((item, idx) => (
                   <ScrollStackItem
