@@ -224,7 +224,7 @@ export default function Home() {
           <section
             id="jejak-perjalanan"
             aria-labelledby="scroll-stack-heading"
-            className="mx-auto w-full max-w-7xl px-4 pt-12 pb-28 sm:px-6"
+            className="mx-auto w-full max-w-4xl px-6 pt-12 pb-28 md:max-w-6xl lg:max-w-[1280px] lg:px-8"
           >
             <div className="mb-12 text-center">
               <span className="inline-block rounded-full bg-[#134377]/10 px-4 py-1 text-xs font-semibold tracking-wide text-[#134377]">
@@ -247,21 +247,21 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mx-auto w-full max-w-6xl">
+            <div className="mx-auto w-full max-w-3xl md:max-w-5xl lg:max-w-[1160px]">
               <ScrollStack
                 useWindowScroll
-                stackPosition="12%"
-                itemDistance={120}
+                stackPosition="10%"
+                itemDistance={130}
                 itemStackDistance={16}
-                baseScale={0.95}
-                itemScale={0.025}
+                baseScale={0.97}
+                itemScale={0.02}
                 dimAmount={0.22}
                 maxVisibleItems={6}
               >
                 {STACK_ITEMS.map((item, idx) => (
                   <ScrollStackItem
                     key={idx}
-                    itemClassName="!p-0 !h-auto overflow-hidden bg-white rounded-[24px] lg:rounded-[32px]"
+                    itemClassName="!p-0 !h-auto overflow-hidden bg-white rounded-[24px] md:rounded-[32px] lg:rounded-[36px]"
                   >
                     <img
                       src={item.src}
