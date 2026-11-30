@@ -224,9 +224,9 @@ export default function Home() {
           <section
             id="jejak-perjalanan"
             aria-labelledby="scroll-stack-heading"
-            className="mx-auto w-full max-w-4xl px-6 pt-12 pb-28"
+            className="mx-auto w-full max-w-7xl px-4 pt-12 pb-28 sm:px-6"
           >
-            <div className="mb-10 text-center">
+            <div className="mb-12 text-center">
               <span className="inline-block rounded-full bg-[#134377]/10 px-4 py-1 text-xs font-semibold tracking-wide text-[#134377]">
                 Jejak Perjalanan
               </span>
@@ -236,7 +236,7 @@ export default function Home() {
               >
                 Dari Yatama Grobogan Menuju Madani
               </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
                 Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan pendampingan
                 anak-anak yatim, piatu, dan dhuafa di wilayah Grobogan dan sekitarnya, pada tahun
                 2026 dilakukan transformasi kelembagaan menjadi{' '}
@@ -247,26 +247,26 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="w-full">
+            <div className="mx-auto w-full max-w-6xl">
               <ScrollStack
                 useWindowScroll
-                stackPosition="20%"
-                itemDistance={110}
-                itemStackDistance={14}
-                baseScale={0.82}
-                itemScale={0.035}
+                stackPosition="12%"
+                itemDistance={120}
+                itemStackDistance={16}
+                baseScale={0.95}
+                itemScale={0.025}
                 dimAmount={0.22}
                 maxVisibleItems={6}
               >
                 {STACK_ITEMS.map((item, idx) => (
                   <ScrollStackItem
                     key={idx}
-                    itemClassName="!p-0 h-72 sm:h-80 overflow-hidden bg-white"
+                    itemClassName="!p-0 !h-auto overflow-hidden bg-white rounded-[24px] lg:rounded-[32px]"
                   >
                     <img
                       src={item.src}
                       alt={item.alt}
-                      className="block h-full w-full object-cover"
+                      className="block h-auto w-full object-contain"
                     />
                   </ScrollStackItem>
                 ))}
