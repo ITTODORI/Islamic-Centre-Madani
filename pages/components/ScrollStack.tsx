@@ -95,7 +95,7 @@ export const ScrollStackItem = ({
   style,
 }: ScrollStackItemProps) => (
   <div
-    className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 [background:light-dark(#ffffff,#18181b)] [color:light-dark(#18181b,#fafafa)] transition-opacity duration-300 will-change-[transform,opacity] ${itemClassName}`.trim()}
+    className={`relative box-border h-auto w-full origin-top rounded-[28px] p-10 [background:light-dark(#ffffff,#18181b)] [color:light-dark(#18181b,#fafafa)] transition-opacity duration-300 will-change-[transform,opacity] ${itemClassName}`.trim()}
     style={{ boxShadow: CARD_SHADOW, ...style }}
   >
     {children}
@@ -397,6 +397,12 @@ const ScrollStack = ({
     const observer = new ResizeObserver(schedule);
     observer.observe(root);
     observer.observe(inner);
+    Array.from(inner.children).forEach((child) => {
+      if (child.hasAttribute('data-stack-slot')) {
+        observer.observe(child);
+      }
+    });
+
     target.addEventListener('scroll', onScroll, { passive: true });
     target.addEventListener('wheel', onWheel, { passive: false });
     target.addEventListener('pointerdown', onPress, { passive: true });
@@ -426,7 +432,7 @@ const ScrollStack = ({
       ref={rootRef}
       className={`relative w-full ${useWindowScroll ? '' : 'h-full overflow-x-hidden overflow-y-auto'} ${className}`.trim()}
     >
-      <div ref={innerRef} className="relative px-[clamp(1rem,6%,5rem)]">
+      <div ref={innerRef} className="relative px-2 sm:px-4">
         {items.map((child, index) => {
           const gap = itemDistance - (items.length - index) * itemStackDistance;
           return (
