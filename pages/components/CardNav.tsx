@@ -48,7 +48,7 @@ export interface CardNavProps {
   items?: CardNavItem[];
   cta?: CardNavCta;
   theme?: 'dark' | 'light';
-  surface?: 'glass' | 'solid';
+  surface?: 'glass' | 'solid' | 'liquid';
   openOn?: 'click' | 'hover';
   cardEffect?: 'rise' | 'unfold' | 'fade';
   stagger?: number;
@@ -292,6 +292,10 @@ const CardNav = ({
   if (surface === 'glass') vars['--cn-blur'] = 'blur(20px) saturate(1.6)';
   if (surface === 'solid') {
     vars['--cn-panel'] = palette['--cn-solid'];
+    vars['--cn-blur'] = 'none';
+  }
+  if (surface === 'liquid') {
+    vars['--cn-panel'] = 'color-mix(in srgb, var(--cn-solid) 18%, transparent)';
     vars['--cn-blur'] = 'none';
   }
   if (accentColor) {
