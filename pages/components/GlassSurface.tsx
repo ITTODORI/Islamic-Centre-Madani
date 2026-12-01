@@ -1,11 +1,12 @@
 'use client';
 
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState, useRef, useId, type CSSProperties, type ReactNode, type RefObject } from 'react';
 
 export type GlassSurfaceChannel = 'R' | 'G' | 'B';
 
 export type GlassSurfaceRenderer = 'auto' | 'svg' | 'webgl';
+
+export type GlassSurfaceVariant = 'default' | 'liquid';
 
 export type GlassSurfaceBackdrop = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
 
@@ -50,6 +51,7 @@ type ShapeArt =
 
 export interface GlassSurfaceProps {
   children?: ReactNode;
+  variant?: GlassSurfaceVariant;
   width?: number | string;
   height?: number | string;
   borderRadius?: number;
@@ -404,16 +406,17 @@ const RING = 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)';
 
 const GlassSurface = ({
   children,
+  variant = 'default',
   width = 200,
   height = 80,
-  borderRadius = 20,
+  borderRadius: borderRadiusProp,
   borderWidth = 0.07,
-  brightness = 50,
+  brightness: brightnessProp,
   opacity = 0.93,
-  blur = 11,
-  displace = 0,
-  backgroundOpacity = 0,
-  saturation = 1,
+  blur: blurProp,
+  displace: displaceProp,
+  backgroundOpacity: backgroundOpacityProp,
+  saturation: saturationProp,
   distortionScale = -180,
   redOffset = 0,
   greenOffset = 10,
@@ -428,6 +431,14 @@ const GlassSurface = ({
   className = '',
   style = {}
 }: GlassSurfaceProps) => {
+  const liquid = variant === 'liquid';
+  const borderRadius = borderRadiusProp ?? (liquid ? 24 : 20);
+  const brightness = brightnessProp ?? (liquid ? 55 : 50);
+  const blur = blurProp ?? (liquid ? 14 : 11);
+  const displace = displaceProp ?? (liquid ? 1.5 : 0);
+  const backgroundOpacity = backgroundOpacityProp ?? (liquid ? 0.18 : 0);
+  const saturation = saturationProp ?? (liquid ? 1.6 : 1);
+
   const uniqueId = useId().replace(/:/g, '-');
   const filterId = `glass-filter-${uniqueId}`;
   const redGradId = `red-grad-${uniqueId}`;
