@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
+import GlassSurface from './GlassSurface';
 
 export interface CardNavLink {
   label: string;
@@ -126,6 +127,16 @@ const PANEL =
   'absolute inset-x-0 top-0 z-10 h-[var(--cn-bar)] overflow-hidden rounded-[var(--cn-radius)] [background:var(--cn-panel)] [box-shadow:var(--cn-shadow)] [-webkit-backdrop-filter:var(--cn-blur)] [backdrop-filter:var(--cn-blur)]';
 const RIM =
   'pointer-events-none absolute inset-0 z-[3] rounded-[inherit] [box-shadow:inset_0_0_0_1px_var(--cn-edge),inset_0_1px_0_var(--cn-highlight)]';
+const LIQUID_EDGE_GLOW_STYLE: CSSProperties = {
+  background:
+    'linear-gradient(125deg, rgba(255,255,255,0.75) 0%, rgba(19,67,119,0.45) 28%, rgba(255,255,255,0.58) 54%, rgba(247,198,22,0.52) 78%, rgba(255,255,255,0.72) 100%)',
+  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+  WebkitMaskComposite: 'xor',
+  mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+  maskComposite: 'exclude',
+  filter: 'blur(7px)',
+  opacity: 0.8
+};
 const BAR =
   'relative z-[2] box-border grid h-[var(--cn-bar)] grid-cols-[1fr_auto_1fr] items-center px-[var(--cn-inset)] group-data-[narrow]/cn:grid-cols-[auto_1fr_auto]';
 const MENU =
@@ -295,7 +306,7 @@ const CardNav = ({
     vars['--cn-blur'] = 'none';
   }
   if (surface === 'liquid') {
-    vars['--cn-panel'] = 'color-mix(in srgb, var(--cn-solid) 18%, transparent)';
+    vars['--cn-panel'] = 'transparent';
     vars['--cn-blur'] = 'none';
   }
   if (accentColor) {
@@ -557,6 +568,17 @@ const CardNav = ({
       onPointerLeave={onPointerLeave}
     >
       <nav ref={panelRef} className={PANEL} aria-label={ariaLabel}>
+        {surface === 'liquid' && (
+          <GlassSurface
+            aria-hidden={true}
+            variant="liquid"
+            width="100%"
+            height="100%"
+            borderRadius={18}
+            className="pointer-events-none absolute inset-0"
+            style={{ position: 'absolute', inset: 0 }}
+          />
+        )}
         <div ref={barRef} className={BAR}>
           <button
             ref={menuRef}
@@ -647,7 +669,15 @@ const CardNav = ({
             </div>
           )}
         </div>
-        <span className={RIM} />
+        {surface === 'liquid' ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 z-[3] rounded-[inherit] p-[5px]"
+            style={LIQUID_EDGE_GLOW_STYLE}
+          />
+        ) : (
+          <span className={RIM} />
+        )}
       </nav>
     </div>
   );
