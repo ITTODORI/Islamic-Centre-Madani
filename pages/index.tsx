@@ -3,7 +3,6 @@ import { ArrowDown, BookOpen, HeartHandshake, Sparkles } from 'lucide-react';
 import AnimatedContent from './components/AnimatedContent';
 import CardNav from './components/CardNav';
 import Footer from './components/Footer';
-import GlassSurface from './components/GlassSurface';
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
 
 const FEATURE_CARDS = [
@@ -124,7 +123,7 @@ export default function Home() {
         <header className="sticky top-0 z-50 px-6 pt-4">
           <CardNav
             theme="light"
-            surface="glass"
+            surface="liquid"
             logo="/src/Islamic%20Centre%20Madani.png"
             logoAlt="Logo Yayasan Islamic Centre Madani"
             logoHref="/"
@@ -275,7 +274,6 @@ export default function Home() {
             </div>
           </section>
         </main>
-
         <Footer />
       </div>
     </>
