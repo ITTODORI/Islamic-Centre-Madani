@@ -1,5 +1,6 @@
 import React from 'react';
 import { Camera, Globe, Mail, Play } from 'lucide-react';
+import { withBasePath } from '../../lib/site-path';
 
 interface FooterLink {
   name: string;
@@ -76,9 +77,9 @@ export default function Footer7Madani() {
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-start">
           {/* Kolom Kiri: Logo, Deskripsi, Sosial Media */}
           <div className="flex max-w-sm flex-col gap-5">
-            <a href="/" className="inline-flex items-center gap-3">
+            <a href={withBasePath('/')} className="inline-flex items-center gap-3">
               <img
-                src="/src/Islamic%20Centre%20Madani.png"
+                src={withBasePath('/src/Islamic%20Centre%20Madani.png')}
                 alt="Logo Yayasan Islamic Centre Madani"
                 className="h-11 w-auto object-contain"
               />
@@ -103,7 +104,7 @@ export default function Footer7Madani() {
                 return (
                   <a
                     key={item.name}
-                    href={item.href}
+                    href={item.href === '/' ? withBasePath(item.href) : item.href}
                     aria-label={item.name}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#134377] transition-colors duration-200 hover:border-[#134377] hover:bg-[#134377] hover:text-white"
                   >
