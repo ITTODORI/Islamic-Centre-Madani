@@ -4,6 +4,7 @@ import AnimatedContent from './components/AnimatedContent';
 import CardNav from './components/CardNav';
 import Footer from './components/Footer';
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
+import { withBasePath } from '../lib/site-path';
 
 const FEATURE_CARDS = [
   {
@@ -112,7 +113,7 @@ export default function Home() {
           <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#134377]/[0.03] blur-3xl" />
           <div className="absolute right-0 top-1/3 h-[28rem] w-[28rem] rounded-full bg-[#F7C616]/[0.06] blur-3xl" />
           <img
-            src="/src/%D9%85.svg"
+            src={withBasePath('/src/%D9%85.svg')}
             alt=""
             aria-hidden="true"
             className="absolute -right-6 bottom-0 h-64 w-64 object-contain opacity-60 sm:h-80 sm:w-80 md:h-[26rem] md:w-[26rem]"
@@ -124,9 +125,9 @@ export default function Home() {
           <CardNav
             theme="light"
             surface="liquid"
-            logo="/src/Islamic%20Centre%20Madani.png"
+            logo={withBasePath('/src/Islamic%20Centre%20Madani.png')}
             logoAlt="Logo Yayasan Islamic Centre Madani"
-            logoHref="/"
+            logoHref={withBasePath('/')}
             cta={{
               label: 'Donate it',
               href: '#program',
@@ -161,7 +162,7 @@ export default function Home() {
                 className="mt-5 flex items-center justify-center"
               >
                 <img
-                  src="/src/Islamic%20Centre%20Madani.png"
+                  src={withBasePath('/src/Islamic%20Centre%20Madani.png')}
                   alt="Yayasan Islamic Centre Madani"
                   className="h-24 w-auto object-contain sm:h-32 md:h-36"
                 />
@@ -264,7 +265,7 @@ export default function Home() {
                     itemClassName="!p-0 !h-auto overflow-hidden bg-white rounded-[24px] md:rounded-[32px] lg:rounded-[36px]"
                   >
                     <img
-                      src={item.src}
+                      src={withBasePath(item.src)}
                       alt={item.alt}
                       className="block h-auto w-full object-contain"
                     />
