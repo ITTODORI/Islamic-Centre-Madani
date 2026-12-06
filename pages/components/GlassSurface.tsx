@@ -51,6 +51,7 @@ type ShapeArt =
 
 export interface GlassSurfaceProps {
   children?: ReactNode;
+  'aria-hidden'?: boolean;
   variant?: GlassSurfaceVariant;
   width?: number | string;
   height?: number | string;
@@ -406,6 +407,7 @@ const RING = 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)';
 
 const GlassSurface = ({
   children,
+  'aria-hidden': ariaHidden,
   variant = 'default',
   width = 200,
   height = 80,
@@ -905,6 +907,7 @@ const GlassSurface = ({
   return (
     <div
       ref={containerRef}
+      aria-hidden={ariaHidden}
       className={`relative flex items-center justify-center overflow-hidden transition-opacity duration-[260ms] ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:[outline-color:light-dark(#007aff,#0a84ff)] ${className}`}
       style={containerStyle}
     >
