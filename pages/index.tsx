@@ -1,7 +1,10 @@
 import Head from 'next/head';
 import { ArrowDown, BookOpen, HeartHandshake, Sparkles } from 'lucide-react';
+import MorphSlider from './components/MorphSlider';
 import AnimatedContent from './components/AnimatedContent';
+import GradualBlur from './components/GradualBlur';
 import CardNav from './components/CardNav';
+import MagicBento from './components/MagicBento';
 import Footer from './components/Footer';
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
 import { withBasePath } from '../lib/site-path';
