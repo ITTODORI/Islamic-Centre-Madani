@@ -73,9 +73,8 @@ export default function Footer7Madani() {
       className="relative z-10 border-t border-slate-200 bg-[#FFFFFF] text-[#134377]"
     >
       <div className="mx-auto max-w-6xl px-6 py-16">
-        {/* Bagian Atas: Brand + 3 Kolom Navigasi */}
+        {/* Logo Brand */}
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-start">
-          {/* Kolom Kiri: Logo, Deskripsi, Sosial Media */}
           <div className="flex max-w-sm flex-col gap-5">
             <a href={withBasePath('/')} className="inline-flex items-center gap-3">
               <img
@@ -83,14 +82,6 @@ export default function Footer7Madani() {
                 alt="Logo Yayasan Islamic Centre Madani"
                 className="h-11 w-auto object-contain"
               />
-              <div className="text-left">
-                <p className="text-sm font-bold leading-tight text-[#134377]">
-                  Islamic Centre Madani
-                </p>
-                <p className="text-xs font-medium text-[#0F5C33]">
-                  مؤسسة المركز الإسلامي المدني
-                </p>
-              </div>
             </a>
 
             <p className="text-sm leading-relaxed text-slate-600">
@@ -115,7 +106,7 @@ export default function Footer7Madani() {
             </div>
           </div>
 
-          {/* Kolom Kanan: 3 Kolom Link */}
+          {/* Column 3 */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:gap-16">
             {SECTIONS.map((section) => (
               <div key={section.title}>
@@ -137,7 +128,6 @@ export default function Footer7Madani() {
           </div>
         </div>
 
-        {/* Bagian Bawah: Copyright & Kebijakan */}
         <div className="mt-12 flex flex-col justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>
             © {currentYear} Yayasan Islamic Centre Madani. All rights reserved.
