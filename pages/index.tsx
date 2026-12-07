@@ -123,6 +123,18 @@ export default function Home() {
           />
         </div>
 
+        <GradualBlur
+          position="top"
+          target="page"
+          height="7.5rem"
+          strength={2}
+          layers={8}
+          curve="ease-out"
+          tint="rgba(255, 255, 255, 0.45)"
+          autoHide
+          zIndex={40}
+        />
+
         {/* Navbar */}
         <header className="sticky top-0 z-50 px-6 pt-4">
           <CardNav
