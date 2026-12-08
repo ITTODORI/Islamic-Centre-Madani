@@ -4,10 +4,27 @@ import MorphSlider from './components/MorphSlider';
 import AnimatedContent from './components/AnimatedContent';
 import GradualBlur from './components/GradualBlur';
 import CardNav from './components/CardNav';
-import MagicBento from './components/MagicBento';
 import Footer from './components/Footer';
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
 import { withBasePath } from '../lib/site-path';
+
+const SLIDER_ITEMS = [
+  {
+    image:
+      '/src/Brand Guideline/Logo Profile.png',
+    caption: 'Brand Guideline',
+  },
+  {
+    image:
+      'https://images.unsplash.com/photo-1781499455083-6ccc3beb20cd?q=80&w=1600&auto=format&fit=crop',
+    caption: 'Two',
+  },
+  {
+    image:
+      'https://images.unsplash.com/photo-1776394254711-4a0d7345269a?q=80&w=1600&auto=format&fit=crop',
+    caption: 'Three',
+  },
+];
 
 const FEATURE_CARDS = [
   {
@@ -156,6 +173,31 @@ export default function Home() {
         </header>
 
         <main className="relative z-10">
+          {/* FULL-BLEED MORPH SLIDER (1980x1080 responsive mobile & desktop) */}
+          <section
+            aria-label="Sorotan Utama"
+            className="relative -mt-20 aspect-[16/9] min-h-[240px] max-h-[760px] w-full overflow-hidden"
+          >
+            <MorphSlider
+              items={SLIDER_ITEMS}
+              transition="melt"
+              intensity={0.55}
+              aberration={0.35}
+              drift={0.4}
+              autoplay
+              overlayColor="#05060a"
+              duration={1.1}
+              ease="power2.inOut"
+              scale={2.4}
+              autoplayDelay={4}
+              loop
+              radius={0}
+              showCaptions
+              showControls={false}
+              showIndicators
+            />
+          </section>
+
           {/* SECTION HOME */}
           <section className="mx-auto flex max-w-5xl flex-col items-center px-6 pt-12 pb-20">
             <AnimatedContent
