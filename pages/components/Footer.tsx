@@ -70,7 +70,7 @@ export default function Footer7Madani() {
   return (
     <footer
       id="kontak"
-      className="relative z-10 border-t border-slate-200 bg-[#FFFFFF] text-[#134377]"
+      className="relative z-10 border-t border-white/10 bg-[#091E36] text-slate-200"
     >
       <div className="mx-auto max-w-6xl px-6 py-16">
         {/* Logo Brand */}
@@ -80,11 +80,11 @@ export default function Footer7Madani() {
               <img
                 src={withBasePath('/src/Islamic%20Centre%20Madani.png')}
                 alt="Logo Yayasan Islamic Centre Madani"
-                className="h-11 w-auto object-contain"
+                className="h-11 w-auto object-contain brightness-0 invert"
               />
             </a>
 
-            <p className="text-sm leading-relaxed text-slate-600">
+            <p className="text-sm leading-relaxed text-slate-300">
               Yayasan yang bergerak di bidang sosial, dakwah, dan pendidikan Islam—berawal dari
               Yayasan Yatama Grobogan sejak 2006 menuju transformasi 2026.
             </p>
@@ -97,7 +97,7 @@ export default function Footer7Madani() {
                     key={item.name}
                     href={item.href === '/' ? withBasePath(item.href) : item.href}
                     aria-label={item.name}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#134377] transition-colors duration-200 hover:border-[#134377] hover:bg-[#134377] hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-slate-200 transition-colors duration-200 hover:border-[#F7C616] hover:bg-[#F7C616] hover:text-[#091E36]"
                   >
                     <IconComponent className="h-4 w-4" />
                   </a>
@@ -110,13 +110,13 @@ export default function Footer7Madani() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:gap-16">
             {SECTIONS.map((section) => (
               <div key={section.title}>
-                <h3 className="text-sm font-semibold text-[#134377]">{section.title}</h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
+                <h3 className="text-sm font-semibold text-white">{section.title}</h3>
+                <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
                   {section.links.map((link) => (
                     <li key={link.name}>
                       <a
                         href={link.href}
-                        className="transition-colors duration-200 hover:font-medium hover:text-[#134377]"
+                        className="transition-colors duration-200 hover:font-medium hover:text-[#F7C616]"
                       >
                         {link.name}
                       </a>
@@ -128,15 +128,15 @@ export default function Footer7Madani() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>
             © {currentYear} Yayasan Islamic Centre Madani. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#program" className="hover:text-[#134377]">
+            <a href="#program" className="transition-colors hover:text-[#F7C616]">
               Terms and Conditions
             </a>
-            <a href="#program" className="hover:text-[#134377]">
+            <a href="#program" className="transition-colors hover:text-[#F7C616]">
               Privacy Policy
             </a>
           </div>
