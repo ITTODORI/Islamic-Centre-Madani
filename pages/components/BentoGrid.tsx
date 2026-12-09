@@ -53,9 +53,9 @@ type RenderEntry =
   | { kind: 'carousel'; order: number; config: BentoCarouselConfig };
 
 const BADGE_STYLES: Record<NonNullable<BentoGridItem['badgeVariant']>, string> = {
-  gold: 'bg-[#F7C616]/15 text-[#F7C616] border border-[#F7C616]/30',
-  emerald: 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/25',
-  sky: 'bg-sky-400/15 text-sky-300 border border-sky-400/25',
+  gold: 'bg-[#F7C616]/15 text-[#F7C616] border border-[#F7C616]/35',
+  emerald: 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30',
+  sky: 'bg-sky-400/15 text-sky-300 border border-sky-400/30',
 };
 
 const COL_SPAN_CLASSES: Record<1 | 2 | 3 | 4, string> = {
@@ -74,7 +74,7 @@ export default function BentoGrid({
   id = 'ringkasan-madani',
   columns = 4,
   rowHeight = 200,
-  gap = 12,
+  gap = 20,
   header,
   items = [],
   carousel,
@@ -148,7 +148,7 @@ export default function BentoGrid({
               return (
                 <div
                   key="bento-carousel"
-                  className={`flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[#0E2847]/60 p-2 ${carouselSpanClass} ${carouselRowClass}`}
+                  className={`flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[#0E2847]/70 p-3 sm:p-4 ${carouselSpanClass} ${carouselRowClass}`}
                 >
                   <div className="flex w-full max-w-full items-center justify-center overflow-hidden">
                     <Carousel
@@ -157,7 +157,7 @@ export default function BentoGrid({
                       aspectRatio={cfg.aspectRatio ?? 1.55}
                       effect="slide"
                       indicator="dots"
-                      frame
+                      frame={false}
                       arrows={false}
                       loop
                       autoplay
@@ -205,7 +205,7 @@ export default function BentoGrid({
                   <div className="mt-3">{item.customContent}</div>
                 )}
 
-                <div className={item.customContent ? 'mt-4' : 'mt-6'}>
+                <div className={item.customContent ? 'mt-5' : 'mt-6'}>
                   <h3
                     className={`font-bold text-white ${
                       (item.colSpan ?? 1) >= 2 ? 'text-lg' : 'text-base'
