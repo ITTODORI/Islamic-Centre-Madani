@@ -85,6 +85,7 @@ const BENTO_HEADER: BentoGridHeader = {
 const BENTO_ITEMS: BentoGridItem[] = [
   {
     id: 'akar-yatama-grobogan',
+    order: 1,
     eyebrow: 'Sejak 2006',
     badge: 'Sosial',
     badgeVariant: 'gold',
@@ -92,9 +93,11 @@ const BENTO_ITEMS: BentoGridItem[] = [
     description:
       'Penyantunan, pengasuhan, dan pendampingan anak yatim, piatu, serta dhuafa.',
     colSpan: 1,
+    rowSpan: 1,
   },
   {
     id: 'pendidikan-islam',
+    order: 2,
     eyebrow: 'Pendidikan',
     badge: 'Karakter',
     badgeVariant: 'emerald',
@@ -102,10 +105,13 @@ const BENTO_ITEMS: BentoGridItem[] = [
     description:
       'Pembinaan ilmu agama, akhlak, dan kemandirian generasi asuh.',
     colSpan: 1,
+    rowSpan: 1,
   },
   {
     id: 'transformasi-kelembagaan',
+    order: 4,
     colSpan: 2,
+    rowSpan: 2,
     title: 'Transformasi Kelembagaan — Islamic Centre Madani',
     description:
       'Perluasan pengabdian sosial, dakwah, dan pendidikan Islam sebagai pusat kegiatan masyarakat yang berkelanjutan.',
@@ -152,6 +158,7 @@ const BENTO_ITEMS: BentoGridItem[] = [
   },
   {
     id: 'dakwah',
+    order: 5,
     eyebrow: 'Dakwah',
     badge: 'Syiar',
     badgeVariant: 'sky',
@@ -159,9 +166,11 @@ const BENTO_ITEMS: BentoGridItem[] = [
     description:
       'Kajian keislaman, pembinaan keluarga, dan penguatan nilai kebersamaan.',
     colSpan: 1,
+    rowSpan: 1,
   },
   {
     id: 'pemberdayaan',
+    order: 6,
     eyebrow: 'Pemberdayaan',
     badge: 'Mandiri',
     badgeVariant: 'gold',
@@ -169,6 +178,7 @@ const BENTO_ITEMS: BentoGridItem[] = [
     description:
       'Program pendampingan dan penguatan kapasitas masyarakat sekitar.',
     colSpan: 1,
+    rowSpan: 1,
   },
 ];
 
@@ -419,8 +429,10 @@ export default function Home() {
             header={BENTO_HEADER}
             items={BENTO_ITEMS}
             carousel={{
+              order: 3,
               items: NEWS_CAROUSEL_ITEMS,
               colSpan: 2,
+              rowSpan: 1,
               baseWidth: 540,
               aspectRatio: 1.55,
               autoplayDelay: 3000,
