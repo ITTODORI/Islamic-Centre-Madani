@@ -4,7 +4,11 @@ import MorphSlider from './components/MorphSlider';
 import AnimatedContent from './components/AnimatedContent';
 import GradualBlur from './components/GradualBlur';
 import CardNav from './components/CardNav';
-import Carousel from './components/Carousel';
+import BentoGrid, {
+  type BentoCarouselItem,
+  type BentoGridHeader,
+  type BentoGridItem,
+} from './components/BentoGrid';
 import Footer from './components/Footer';
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
 import { withBasePath } from '../lib/site-path';
@@ -71,20 +75,120 @@ const STACK_ITEMS = [
   { src: '/src/Brand Guideline/Mockup-4.png', alt: 'Mockup 4' },
 ];
 
-const NEWS_CAROUSEL_ITEMS = [
+const BENTO_HEADER: BentoGridHeader = {
+  pill: 'Pilar & Ringkasan',
+  title: 'Ruang Lingkup Pengabdian Madani',
+  subtitle:
+    'Sinergi pelayanan sosial, pendidikan Islam, dan dakwah dalam susunan grid interaktif.',
+};
+
+const BENTO_ITEMS: BentoGridItem[] = [
+  {
+    id: 'akar-yatama-grobogan',
+    eyebrow: 'Sejak 2006',
+    badge: 'Sosial',
+    badgeVariant: 'gold',
+    title: 'Akar Yatama Grobogan',
+    description:
+      'Penyantunan, pengasuhan, dan pendampingan anak yatim, piatu, serta dhuafa.',
+    colSpan: 1,
+  },
+  {
+    id: 'pendidikan-islam',
+    eyebrow: 'Pendidikan',
+    badge: 'Karakter',
+    badgeVariant: 'emerald',
+    title: 'Pendidikan Islam',
+    description:
+      'Pembinaan ilmu agama, akhlak, dan kemandirian generasi asuh.',
+    colSpan: 1,
+  },
+  {
+    id: 'transformasi-kelembagaan',
+    colSpan: 2,
+    title: 'Transformasi Kelembagaan — Islamic Centre Madani',
+    description:
+      'Perluasan pengabdian sosial, dakwah, dan pendidikan Islam sebagai pusat kegiatan masyarakat yang berkelanjutan.',
+    customContent: (
+      <div className="rounded-2xl border border-white/10 bg-[#123156] p-4">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-slate-100">
+            Transformasi Kelembagaan
+          </span>
+          <span className="rounded-full border border-[#F7C616]/35 bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
+            2006 {'→'} 2026
+          </span>
+        </div>
+        <p
+          className="mt-2.5 text-right text-base font-semibold text-[#F7C616]"
+          dir="rtl"
+        >
+          مؤسسة المركز الإسلامي المدني
+        </p>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
+            <span className="block text-xs font-bold text-white">Sosial</span>
+            <span className="mt-0.5 block text-[10px] text-slate-300">
+              Yatim &amp; Dhuafa
+            </span>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
+            <span className="block text-xs font-bold text-white">Dakwah</span>
+            <span className="mt-0.5 block text-[10px] text-slate-300">
+              Syiar Umat
+            </span>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
+            <span className="block text-xs font-bold text-white">
+              Pendidikan
+            </span>
+            <span className="mt-0.5 block text-[10px] text-slate-300">
+              Generasi Madani
+            </span>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'dakwah',
+    eyebrow: 'Dakwah',
+    badge: 'Syiar',
+    badgeVariant: 'sky',
+    title: 'Dakwah & Pembinaan Umat',
+    description:
+      'Kajian keislaman, pembinaan keluarga, dan penguatan nilai kebersamaan.',
+    colSpan: 1,
+  },
+  {
+    id: 'pemberdayaan',
+    eyebrow: 'Pemberdayaan',
+    badge: 'Mandiri',
+    badgeVariant: 'gold',
+    title: 'Pemberdayaan & Kemandirian',
+    description:
+      'Program pendampingan dan penguatan kapasitas masyarakat sekitar.',
+    colSpan: 1,
+  },
+];
+
+const NEWS_CAROUSEL_ITEMS: BentoCarouselItem[] = [
   {
     title: 'Transformasi Kelembagaan 2026',
-    description: 'Dari Yayasan Yatama Grobogan menuju Yayasan Islamic Centre Madani.',
+    description:
+      'Dari Yayasan Yatama Grobogan menuju Yayasan Islamic Centre Madani.',
     image: withBasePath('/src/Brand Guideline/Logo Profile.png'),
   },
   {
     title: 'Pendampingan & Santunan Rutin',
-    description: 'Program pengasuhan dan pembinaan anak yatim, piatu, serta dhuafa.',
+    description:
+      'Program pengasuhan dan pembinaan anak yatim, piatu, serta dhuafa.',
     image: withBasePath('/src/Brand Guideline/Visual Graphic.png'),
   },
   {
     title: 'Kajian & Pembinaan Umat',
-    description: 'Agenda dakwah, pendidikan karakter, dan pemberdayaan masyarakat.',
+    description:
+      'Agenda dakwah, pendidikan karakter, dan pemberdayaan masyarakat.',
     image: withBasePath('/src/Brand Guideline/Patterns.png'),
   },
 ];
@@ -93,7 +197,9 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Yayasan Islamic Centre Madani | مؤسسة المركز الإسلامي المدني</title>
+        <title>
+          Yayasan Islamic Centre Madani | مؤسسة المركز الإسلامي المدني
+        </title>
         <meta
           name="description"
           content="Yayasan Islamic Centre Madani (مؤسسة المركز الإسلامي المدني) bergerak di bidang sosial, dakwah, dan pendidikan Islam—transformasi dari Yayasan Yatama Grobogan sejak 2006 menuju 2026."
@@ -198,9 +304,10 @@ export default function Home() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
-                Merupakan yayasan yang bergerak di bidang sosial, dakwah, dan pendidikan Islam.
-                Perjalanan yayasan ini berawal dari Yayasan Yatama Grobogan yang telah berkhidmat
-                dalam pelayanan sosial sejak tahun 2006.
+                Merupakan yayasan yang bergerak di bidang sosial, dakwah, dan
+                pendidikan Islam. Perjalanan yayasan ini berawal dari Yayasan
+                Yatama Grobogan yang telah berkhidmat dalam pelayanan sosial
+                sejak tahun 2006.
               </p>
 
               <a
@@ -267,9 +374,10 @@ export default function Home() {
                 Dari Yatama Grobogan Menuju Madani
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan pendampingan
-                anak-anak yatim, piatu, dan dhuafa di wilayah Grobogan dan sekitarnya, pada tahun
-                2026 dilakukan transformasi kelembagaan menjadi{' '}
+                Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan
+                pendampingan anak-anak yatim, piatu, dan dhuafa di wilayah
+                Grobogan dan sekitarnya, pada tahun 2026 dilakukan transformasi
+                kelembagaan menjadi{' '}
                 <span className="font-semibold text-[#134377]">
                   Yayasan Islamic Centre Madani
                 </span>{' '}
@@ -304,161 +412,20 @@ export default function Home() {
             </div>
           </section>
 
-          {/* SECTION BENTO GRID */}
-          <section
-            id="ringkasan-madani"
-            aria-labelledby="ringkasan-bento-heading"
-            className="w-full bg-[#091E36] py-24 text-white"
-          >
-            <div className="mx-auto w-full max-w-5xl px-6 md:max-w-6xl lg:max-w-[1280px] lg:px-8">
-              <div className="mb-12 text-center">
-                <span className="inline-block rounded-full border border-[#F7C616]/30 bg-[#F7C616]/10 px-4 py-1 text-xs font-semibold tracking-wide text-[#F7C616]">
-                  Pilar &amp; Ringkasan
-                </span>
-                <h2
-                  id="ringkasan-bento-heading"
-                  className="mt-3 text-2xl font-bold text-white sm:text-4xl"
-                >
-                  Ruang Lingkup Pengabdian Madani
-                </h2>
-                <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Sinergi pelayanan sosial, pendidikan Islam, dan dakwah dalam susunan grid
-                  interaktif.
-                </p>
-              </div>
-
-              <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 md:max-w-5xl lg:max-w-[1160px] lg:grid-cols-4">
-                {/* Left Top 1: 2 Small Cards above Carousel */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-300">Sejak 2006</span>
-                    <span className="rounded-full bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
-                      Sosial
-                    </span>
-                  </div>
-                  <div className="mt-6">
-                    <h3 className="text-base font-bold text-white">Akar Yatama Grobogan</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                      Penyantunan, pengasuhan, dan pendampingan anak yatim, piatu, serta dhuafa.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Left Top 2: 2 Small Cards above Carousel */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-300">Pendidikan</span>
-                    <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                      Karakter
-                    </span>
-                  </div>
-                  <div className="mt-6">
-                    <h3 className="text-base font-bold text-white">Pendidikan Islam</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                      Pembinaan ilmu agama, akhlak, dan kemandirian generasi asuh.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Top: Large Card Islamic Centre Madani */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50 sm:col-span-2 lg:col-span-2">
-                  <div className="rounded-2xl border border-white/10 bg-[#123156] p-4 sm:p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-100">
-                        Transformasi Kelembagaan
-                      </span>
-                      <span className="rounded-full border border-[#F7C616]/35 bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
-                        2006 → 2026
-                      </span>
-                    </div>
-                    <p className="mt-3 text-right text-base font-semibold text-[#F7C616]" dir="rtl">
-                      مؤسسة المركز الإسلامي المدني
-                    </p>
-                    <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
-                      <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
-                        <span className="block text-xs font-bold text-white">Sosial</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-300">Yatim &amp; Dhuafa</span>
-                      </div>
-                      <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
-                        <span className="block text-xs font-bold text-white">Dakwah</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-300">Syiar Umat</span>
-                      </div>
-                      <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
-                        <span className="block text-xs font-bold text-white">Pendidikan</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-300">Generasi Madani</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-5">
-                    <h3 className="text-lg font-bold text-white">Islamic Centre Madani</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                      Perluasan pengabdian sosial, dakwah, dan pendidikan Islam sebagai pusat
-                      kegiatan masyarakat yang berkelanjutan.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Left Bottom: Carousel below 2 Small Cards */}
-                <div className="flex h-full w-full items-center justify-center overflow-hidden sm:col-span-2 lg:col-span-2">
-                  <div className="flex w-full max-w-full items-center justify-center overflow-hidden">
-                    <Carousel
-                      items={NEWS_CAROUSEL_ITEMS}
-                      baseWidth={540}
-                      aspectRatio={1.55}
-                      effect="slide"
-                      indicator="dots"
-                      frame
-                      arrows={false}
-                      loop
-                      autoplay
-                      autoplayDelay={3000}
-                      pauseOnHover
-                      theme="dark"
-                      peek={0}
-                      gap={12}
-                      radius={16}
-                      draggable
-                      round={false}
-                      className="w-full max-w-full overflow-hidden [&>div]:w-full [&>div]:max-w-full [&>div]:overflow-hidden"
-                    />
-                  </div>
-                </div>
-
-                {/* Right Bottom 1: Below Large Card */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-300">Dakwah</span>
-                    <span className="rounded-full bg-sky-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-                      Syiar
-                    </span>
-                  </div>
-                  <div className="mt-6">
-                    <h3 className="text-base font-bold text-white">Pembinaan Umat</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                      Kajian keislaman, pembinaan keluarga, dan penguatan nilai kebersamaan.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Bottom 2: Below Large Card */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-300">Pemberdayaan</span>
-                    <span className="rounded-full bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
-                      Mandiri
-                    </span>
-                  </div>
-                  <div className="mt-6">
-                    <h3 className="text-base font-bold text-white">Kemandirian Umat</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                      Program pendampingan dan penguatan kapasitas masyarakat sekitar.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <BentoGrid
+            columns={4}
+            rowHeight={200}
+            gap={12}
+            header={BENTO_HEADER}
+            items={BENTO_ITEMS}
+            carousel={{
+              items: NEWS_CAROUSEL_ITEMS,
+              colSpan: 2,
+              baseWidth: 540,
+              aspectRatio: 1.55,
+              autoplayDelay: 3000,
+            }}
+          />
         </main>
 
         <Footer />
