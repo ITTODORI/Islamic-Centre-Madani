@@ -4,11 +4,7 @@ import MorphSlider from './components/MorphSlider';
 import AnimatedContent from './components/AnimatedContent';
 import GradualBlur from './components/GradualBlur';
 import CardNav from './components/CardNav';
-import BentoGrid, {
-  type BentoCarouselItem,
-  type BentoGridHeader,
-  type BentoGridItem,
-} from './components/BentoGrid';
+import BentoGrid, { type BentoGridItem } from './components/BentoGrid';
 import Footer from './components/Footer';
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
 import { withBasePath } from '../lib/site-path';
@@ -75,16 +71,27 @@ const STACK_ITEMS = [
   { src: '/src/Brand Guideline/Mockup-4.png', alt: 'Mockup 4' },
 ];
 
-const BENTO_HEADER: BentoGridHeader = {
-  pill: 'Pilar & Ringkasan',
-  title: 'Ruang Lingkup Pengabdian Madani',
-  subtitle:
-    'Sinergi pelayanan sosial, pendidikan Islam, dan dakwah dalam susunan grid interaktif.',
-};
+const NEWS_CAROUSEL_ITEMS = [
+  {
+    title: 'Transformasi Kelembagaan 2026',
+    description: 'Dari Yayasan Yatama Grobogan menuju Yayasan Islamic Centre Madani.',
+    image: withBasePath('/src/Brand Guideline/Logo Profile.png'),
+  },
+  {
+    title: 'Pendampingan & Santunan Rutin',
+    description: 'Program pengasuhan dan pembinaan anak yatim, piatu, serta dhuafa.',
+    image: withBasePath('/src/Brand Guideline/Visual Graphic.png'),
+  },
+  {
+    title: 'Kajian & Pembinaan Umat',
+    description: 'Agenda dakwah, pendidikan karakter, dan pemberdayaan masyarakat.',
+    image: withBasePath('/src/Brand Guideline/Patterns.png'),
+  },
+];
 
 const BENTO_ITEMS: BentoGridItem[] = [
   {
-    id: 'akar-yatama-grobogan',
+    id: 'akar-yatama',
     order: 1,
     eyebrow: 'Sejak 2006',
     badge: 'Sosial',
@@ -93,7 +100,6 @@ const BENTO_ITEMS: BentoGridItem[] = [
     description:
       'Penyantunan, pengasuhan, dan pendampingan anak yatim, piatu, serta dhuafa.',
     colSpan: 1,
-    rowSpan: 1,
   },
   {
     id: 'pendidikan-islam',
@@ -105,50 +111,48 @@ const BENTO_ITEMS: BentoGridItem[] = [
     description:
       'Pembinaan ilmu agama, akhlak, dan kemandirian generasi asuh.',
     colSpan: 1,
-    rowSpan: 1,
   },
   {
-    id: 'transformasi-kelembagaan',
-    order: 4,
-    colSpan: 2,
-    rowSpan: 2,
-    title: 'Transformasi Kelembagaan — Islamic Centre Madani',
+    id: 'islamic-centre-madani',
+    order: 3,
+    title: 'Islamic Centre Madani',
     description:
       'Perluasan pengabdian sosial, dakwah, dan pendidikan Islam sebagai pusat kegiatan masyarakat yang berkelanjutan.',
+    colSpan: 2,
     customContent: (
-      <div className="rounded-2xl border border-white/10 bg-[#123156] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[#123156] p-4 sm:p-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-100">
             Transformasi Kelembagaan
           </span>
           <span className="rounded-full border border-[#F7C616]/35 bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
-            2006 {'→'} 2026
+            2006 → 2026
           </span>
         </div>
         <p
-          className="mt-2.5 text-right text-base font-semibold text-[#F7C616]"
+          className="mt-3 text-right text-base font-semibold text-[#F7C616]"
           dir="rtl"
         >
           مؤسسة المركز الإسلامي المدني
         </p>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
+        <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
             <span className="block text-xs font-bold text-white">Sosial</span>
-            <span className="mt-0.5 block text-[10px] text-slate-300">
+            <span className="mt-0.5 block text-[11px] text-slate-300">
               Yatim &amp; Dhuafa
             </span>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
             <span className="block text-xs font-bold text-white">Dakwah</span>
-            <span className="mt-0.5 block text-[10px] text-slate-300">
+            <span className="mt-0.5 block text-[11px] text-slate-300">
               Syiar Umat
             </span>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
             <span className="block text-xs font-bold text-white">
               Pendidikan
             </span>
-            <span className="mt-0.5 block text-[10px] text-slate-300">
+            <span className="mt-0.5 block text-[11px] text-slate-300">
               Generasi Madani
             </span>
           </div>
@@ -157,49 +161,26 @@ const BENTO_ITEMS: BentoGridItem[] = [
     ),
   },
   {
-    id: 'dakwah',
+    id: 'pembinaan-umat',
     order: 5,
     eyebrow: 'Dakwah',
     badge: 'Syiar',
     badgeVariant: 'sky',
-    title: 'Dakwah & Pembinaan Umat',
+    title: 'Pembinaan Umat',
     description:
       'Kajian keislaman, pembinaan keluarga, dan penguatan nilai kebersamaan.',
     colSpan: 1,
-    rowSpan: 1,
   },
   {
-    id: 'pemberdayaan',
+    id: 'kemandirian-umat',
     order: 6,
     eyebrow: 'Pemberdayaan',
     badge: 'Mandiri',
     badgeVariant: 'gold',
-    title: 'Pemberdayaan & Kemandirian',
+    title: 'Kemandirian Umat',
     description:
       'Program pendampingan dan penguatan kapasitas masyarakat sekitar.',
     colSpan: 1,
-    rowSpan: 1,
-  },
-];
-
-const NEWS_CAROUSEL_ITEMS: BentoCarouselItem[] = [
-  {
-    title: 'Transformasi Kelembagaan 2026',
-    description:
-      'Dari Yayasan Yatama Grobogan menuju Yayasan Islamic Centre Madani.',
-    image: withBasePath('/src/Brand Guideline/Logo Profile.png'),
-  },
-  {
-    title: 'Pendampingan & Santunan Rutin',
-    description:
-      'Program pengasuhan dan pembinaan anak yatim, piatu, serta dhuafa.',
-    image: withBasePath('/src/Brand Guideline/Visual Graphic.png'),
-  },
-  {
-    title: 'Kajian & Pembinaan Umat',
-    description:
-      'Agenda dakwah, pendidikan karakter, dan pemberdayaan masyarakat.',
-    image: withBasePath('/src/Brand Guideline/Patterns.png'),
   },
 ];
 
@@ -207,9 +188,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>
-          Yayasan Islamic Centre Madani | مؤسسة المركز الإسلامي المدني
-        </title>
+        <title>Yayasan Islamic Centre Madani | مؤسسة المركز الإسلامي المدني</title>
         <meta
           name="description"
           content="Yayasan Islamic Centre Madani (مؤسسة المركز الإسلامي المدني) bergerak di bidang sosial, dakwah, dan pendidikan Islam—transformasi dari Yayasan Yatama Grobogan sejak 2006 menuju 2026."
@@ -314,10 +293,9 @@ export default function Home() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
-                Merupakan yayasan yang bergerak di bidang sosial, dakwah, dan
-                pendidikan Islam. Perjalanan yayasan ini berawal dari Yayasan
-                Yatama Grobogan yang telah berkhidmat dalam pelayanan sosial
-                sejak tahun 2006.
+                Merupakan yayasan yang bergerak di bidang sosial, dakwah, dan pendidikan Islam.
+                Perjalanan yayasan ini berawal dari Yayasan Yatama Grobogan yang telah berkhidmat
+                dalam pelayanan sosial sejak tahun 2006.
               </p>
 
               <a
@@ -384,10 +362,9 @@ export default function Home() {
                 Dari Yatama Grobogan Menuju Madani
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan
-                pendampingan anak-anak yatim, piatu, dan dhuafa di wilayah
-                Grobogan dan sekitarnya, pada tahun 2026 dilakukan transformasi
-                kelembagaan menjadi{' '}
+                Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan pendampingan
+                anak-anak yatim, piatu, dan dhuafa di wilayah Grobogan dan sekitarnya, pada tahun
+                2026 dilakukan transformasi kelembagaan menjadi{' '}
                 <span className="font-semibold text-[#134377]">
                   Yayasan Islamic Centre Madani
                 </span>{' '}
@@ -422,20 +399,25 @@ export default function Home() {
             </div>
           </section>
 
+          {/* SECTION BENTO GRID */}
           <BentoGrid
+            id="ringkasan-madani"
             columns={4}
-            rowHeight={200}
-            gap={12}
-            header={BENTO_HEADER}
+            gap={20}
+            header={{
+              pill: 'Pilar & Ringkasan',
+              title: 'Ruang Lingkup Pengabdian Madani',
+              subtitle:
+                'Sinergi pelayanan sosial, pendidikan Islam, dan dakwah dalam susunan grid interaktif.',
+            }}
             items={BENTO_ITEMS}
             carousel={{
-              order: 3,
-              items: NEWS_CAROUSEL_ITEMS,
+              order: 4,
               colSpan: 2,
-              rowSpan: 1,
               baseWidth: 540,
               aspectRatio: 1.55,
               autoplayDelay: 3000,
+              items: NEWS_CAROUSEL_ITEMS,
             }}
           />
         </main>
