@@ -308,7 +308,7 @@ export default function Home() {
           <section
             id="ringkasan-madani"
             aria-labelledby="ringkasan-bento-heading"
-            className="w-full bg-[#060010] py-24 text-white"
+            className="w-full bg-[#091E36] py-24 text-white"
           >
             <div className="mx-auto w-full max-w-5xl px-6 md:max-w-6xl lg:max-w-[1280px] lg:px-8">
               <div className="mb-12 text-center">
@@ -329,45 +329,45 @@ export default function Home() {
 
               <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 md:max-w-5xl lg:max-w-[1160px] lg:grid-cols-4">
                 {/* Left Top 1: 2 Small Cards above Carousel */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#141218] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/40">
+                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">Sejak 2006</span>
-                    <span className="rounded-full bg-[#F7C616]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
+                    <span className="text-xs font-medium text-slate-300">Sejak 2006</span>
+                    <span className="rounded-full bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
                       Sosial
                     </span>
                   </div>
                   <div className="mt-6">
                     <h3 className="text-base font-bold text-white">Akar Yatama Grobogan</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                       Penyantunan, pengasuhan, dan pendampingan anak yatim, piatu, serta dhuafa.
                     </p>
                   </div>
                 </div>
 
                 {/* Left Top 2: 2 Small Cards above Carousel */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#141218] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/40">
+                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">Pendidikan</span>
-                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
+                    <span className="text-xs font-medium text-slate-300">Pendidikan</span>
+                    <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                       Karakter
                     </span>
                   </div>
                   <div className="mt-6">
                     <h3 className="text-base font-bold text-white">Pendidikan Islam</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                       Pembinaan ilmu agama, akhlak, dan kemandirian generasi asuh.
                     </p>
                   </div>
                 </div>
 
                 {/* Right Top: Large Card Islamic Centre Madani */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#141218] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/40 sm:col-span-2 lg:col-span-2">
-                  <div className="rounded-2xl border border-white/[0.07] bg-[#1B1822] p-4 sm:p-5">
+                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50 sm:col-span-2 lg:col-span-2">
+                  <div className="rounded-2xl border border-white/10 bg-[#123156] p-4 sm:p-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-200">
+                      <span className="text-xs font-semibold text-slate-100">
                         Transformasi Kelembagaan
                       </span>
-                      <span className="rounded-full border border-[#F7C616]/30 bg-[#F7C616]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
+                      <span className="rounded-full border border-[#F7C616]/35 bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
                         2006 → 2026
                       </span>
                     </div>
@@ -375,24 +375,24 @@ export default function Home() {
                       مؤسسة المركز الإسلامي المدني
                     </p>
                     <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
-                      <div className="rounded-xl border border-white/[0.06] bg-[#141218] px-2.5 py-2">
+                      <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
                         <span className="block text-xs font-bold text-white">Sosial</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-400">Yatim &amp; Dhuafa</span>
+                        <span className="mt-0.5 block text-[11px] text-slate-300">Yatim &amp; Dhuafa</span>
                       </div>
-                      <div className="rounded-xl border border-white/[0.06] bg-[#141218] px-2.5 py-2">
+                      <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
                         <span className="block text-xs font-bold text-white">Dakwah</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-400">Syiar Umat</span>
+                        <span className="mt-0.5 block text-[11px] text-slate-300">Syiar Umat</span>
                       </div>
-                      <div className="rounded-xl border border-white/[0.06] bg-[#141218] px-2.5 py-2">
+                      <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
                         <span className="block text-xs font-bold text-white">Pendidikan</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-400">Generasi Madani</span>
+                        <span className="mt-0.5 block text-[11px] text-slate-300">Generasi Madani</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="mt-5">
                     <h3 className="text-lg font-bold text-white">Islamic Centre Madani</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
                       Perluasan pengabdian sosial, dakwah, dan pendidikan Islam sebagai pusat
                       kegiatan masyarakat yang berkelanjutan.
                     </p>
@@ -426,32 +426,32 @@ export default function Home() {
                 </div>
 
                 {/* Right Bottom 1: Below Large Card */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#141218] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/40">
+                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">Dakwah</span>
-                    <span className="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-400">
+                    <span className="text-xs font-medium text-slate-300">Dakwah</span>
+                    <span className="rounded-full bg-sky-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
                       Syiar
                     </span>
                   </div>
                   <div className="mt-6">
                     <h3 className="text-base font-bold text-white">Pembinaan Umat</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                       Kajian keislaman, pembinaan keluarga, dan penguatan nilai kebersamaan.
                     </p>
                   </div>
                 </div>
 
                 {/* Right Bottom 2: Below Large Card */}
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#141218] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/40">
+                <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">Pemberdayaan</span>
-                    <span className="rounded-full bg-[#F7C616]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
+                    <span className="text-xs font-medium text-slate-300">Pemberdayaan</span>
+                    <span className="rounded-full bg-[#F7C616]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7C616]">
                       Mandiri
                     </span>
                   </div>
                   <div className="mt-6">
                     <h3 className="text-base font-bold text-white">Kemandirian Umat</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                       Program pendampingan dan penguatan kapasitas masyarakat sekitar.
                     </p>
                   </div>
@@ -460,6 +460,7 @@ export default function Home() {
             </div>
           </section>
         </main>
+
         <Footer />
       </div>
     </>
