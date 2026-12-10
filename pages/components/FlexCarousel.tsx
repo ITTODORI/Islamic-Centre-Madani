@@ -340,7 +340,6 @@ void main() {
   float normY = clamp(rel.y / max(uHalf.y, 1.0), -1.5, 1.5);
   float archProfile = 1.0 - smoothstep(0.0, 0.92, abs(reachX));
 
-  // Perluasan zona samping kanan-kiri agar transisi refraksi lebih terasa
   float sideEdge = smoothstep(0.22, 0.96, abs(reachX));
   float sideSign = sign(reachX);
 
@@ -351,7 +350,6 @@ void main() {
   float curveY = (archProfile * 0.65 + lensBand) * dir;
   float lift = ramp * curveY * uFlow * uStrength;
 
-  // Tambahan subtle refraction sedikit di sisi kanan & kiri
   float sideRefractX = sideEdge * sideSign * (0.25 + slope * 0.52) * uFlow * uStrength;
   float sideRefractY = sideEdge * normY * (0.14 + slope * 0.34) * uFlow * uStrength;
   float skewX = ramp * normY * reachX * 0.28 * uFlow * uStrength;
