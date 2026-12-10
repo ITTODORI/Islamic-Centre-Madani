@@ -335,11 +335,28 @@ void main() {
   float t = clamp((edge + uInner) / (uInner + uOuter), 0.0, 1.0);
   float ramp = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
   float slope = 16.0 * t * t * (1.0 - t) * (1.0 - t);
-  float reachX = rel.x / (uResolution.x * 0.5);
-  float side = smoothstep(0.02, 0.3, abs(reachX)) * (uCurl == 0.0 ? sign(reachX) : uCurl);
-  float lift = ramp * side * uFlow * uStrength;
-  vec2 swirl = along * along.y * side * slope * uFlow * uStrength * 0.35;
-  vec2 drift = vec2(0.0, -lift) - swirl;
+
+  float reachX = clamp(rel.x / (uResolution.x * 0.5), -1.0, 1.0);
+  float normY = clamp(rel.y / max(uHalf.y, 1.0), -1.5, 1.5);
+  float archProfile = 1.0 - smoothstep(0.0, 0.92, abs(reachX));
+
+  // Perluasan zona samping kanan-kiri agar transisi refraksi lebih terasa
+  float sideEdge = smoothstep(0.22, 0.96, abs(reachX));
+  float sideSign = sign(reachX);
+
+  float sideTilt = reachX * 0.45;
+  float lensBand = normY * 0.95;
+  float dir = uCurl == 0.0 ? 1.0 : sign(uCurl);
+
+  float curveY = (archProfile * 0.65 + lensBand) * dir;
+  float lift = ramp * curveY * uFlow * uStrength;
+
+  // Tambahan subtle refraction sedikit di sisi kanan & kiri
+  float sideRefractX = sideEdge * sideSign * (0.25 + slope * 0.52) * uFlow * uStrength;
+  float sideRefractY = sideEdge * normY * (0.14 + slope * 0.34) * uFlow * uStrength;
+  float skewX = ramp * normY * reachX * 0.28 * uFlow * uStrength;
+
+  vec2 drift = vec2(-skewX - sideRefractX, -lift - sideRefractY + sideTilt * ramp * uFlow * uStrength * 0.2);
   vec2 shifted = uv + drift / uResolution;
 
   vec2 texels = uResolution * uDpr;
@@ -349,7 +366,13 @@ void main() {
   gy *= min(1.0, 3.0 / max(length(gy * texels), 1e-4));
 
   vec4 color = textureGrad(tScene, shifted, gx, gy);
-  vec2 spread = vec2(0.0, side * slope * uFlow * uStrength) / uResolution * uDispersion;
+
+  float edgeBoost = 0.25 + sideEdge * 1.65;
+  vec2 spread = vec2(
+    sideEdge * sideSign * (0.22 + slope * 0.65),
+    curveY * slope * edgeBoost
+  ) * uFlow * uStrength / uResolution * uDispersion;
+
   float spreadPx = length(spread * texels);
   if (color.a > 0.002 && spreadPx > 0.25) {
     vec3 base = color.rgb / color.a;
