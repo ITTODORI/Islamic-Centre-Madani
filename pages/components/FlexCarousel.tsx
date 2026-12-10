@@ -47,6 +47,14 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   onSelect?: (index: number, item: FlexCarouselItem) => void;
   className?: string;
   style?: CSSProperties;
+  curveLift?: number;      
+  curveBand?: number;      
+  curveTilt?: number;      
+  curveSkewX?: number;     
+  sideStart?: number;      
+  sideRefractX?: number;   
+  sideRefractY?: number;   
+  sideDispersion?: number;
 }
 
 interface Settings extends PresetValues {
