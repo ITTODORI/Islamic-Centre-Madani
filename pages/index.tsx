@@ -10,7 +10,7 @@ import FlexCarousel from './components/FlexCarousel';
 import { withBasePath } from '../lib/site-path';
 
 const CAROUSEL_CONFIG = {
-  // Size & layout
+  // Curve Size & layout
   cardHeight: 0.64,
   gap: 0,
   squeeze: 0.05,
@@ -18,7 +18,6 @@ const CAROUSEL_CONFIG = {
   fit: 'landscape' as const,
   autoplay: true,
   interval: 4,
-  // Curvature & flow
   curveLift: 0.65,
   curveBand: 0.95,
   curveTilt: 0.45,
