@@ -384,9 +384,6 @@ export default function Home() {
             className="w-full max-w-none px-0 pt-12 pb-20"
           >
             <div className="mx-auto mb-12 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
-              <span className="inline-block rounded-full bg-[#134377]/10 px-4 py-1 text-xs font-semibold tracking-wide text-[#134377]">
-                Jejak Perjalanan
-              </span>
               <h2
                 id="flex-carousel-heading"
                 className="mt-3 text-2xl font-bold text-[#134377] sm:text-4xl"
