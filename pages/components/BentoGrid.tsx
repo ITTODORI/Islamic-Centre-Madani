@@ -58,35 +58,89 @@ const BADGE_STYLES: Record<NonNullable<BentoGridItem['badgeVariant']>, string> =
   sky: 'bg-sky-400/15 text-sky-300 border border-sky-400/30',
 };
 
-const COL_SPAN_CLASSES: Record<1 | 2 | 3 | 4, string> = {
-  1: 'col-span-1',
-  2: 'sm:col-span-2',
-  3: 'sm:col-span-2 lg:col-span-3',
-  4: 'sm:col-span-2 lg:col-span-4',
-};
+const FIGMA_GAP = 22;
+const FIGMA_SMALL_SIZE = 231;
+const FIGMA_WIDE_WIDTH = 484;
+const FIGMA_WIDE_HEIGHT = 363;
 
-const ROW_SPAN_CLASSES: Record<1 | 2, string> = {
-  1: 'row-span-1',
-  2: 'lg:row-span-2',
-};
+function FigmaSquareCard({ item }: { item: BentoGridItem }) {
+  const badgeStyle = BADGE_STYLES[item.badgeVariant ?? 'gold'];
+
+  return (
+    <div
+      style={{
+        width: `${FIGMA_SMALL_SIZE}px`,
+        height: `${FIGMA_SMALL_SIZE}px`,
+      }}
+      className="flex shrink-0 flex-col justify-between rounded-[28px] border border-white/15 bg-[#0E2847] p-5 text-left transition-colors duration-200 hover:border-[#F7C616]/50"
+    >
+      {(item.eyebrow || item.badge) && (
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-slate-300">
+            {item.eyebrow ?? ''}
+          </span>
+          {item.badge && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
+            >
+              {item.badge}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div>
+        <h3 className="text-[15px] font-bold leading-snug text-white">
+          {item.title}
+        </h3>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+          {item.description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function OriginalCarouselBox({ cfg }: { cfg: BentoCarouselConfig }) {
+  return (
+    <div
+      style={{ width: `${FIGMA_WIDE_WIDTH}px` }}
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white/15 bg-[#0E2847]/80 p-3.5 sm:p-4"
+    >
+      <div className="flex w-full max-w-full items-center justify-center overflow-hidden">
+        <Carousel
+          items={cfg.items}
+          baseWidth={cfg.baseWidth ?? 452}
+          aspectRatio={cfg.aspectRatio ?? 1.55}
+          effect="slide"
+          indicator="dots"
+          frame={false}
+          arrows={false}
+          loop
+          autoplay
+          autoplayDelay={cfg.autoplayDelay ?? 3000}
+          pauseOnHover
+          theme="dark"
+          peek={0}
+          gap={12}
+          radius={16}
+          draggable
+          round={false}
+          className="w-full max-w-full overflow-hidden [&>div]:w-full [&>div]:max-w-full [&>div]:overflow-hidden"
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function BentoGrid({
   id = 'ringkasan-madani',
-  columns = 4,
-  rowHeight = 200,
-  gap = 20,
+  gap = FIGMA_GAP,
   header,
   items = [],
   carousel,
   className = '',
 }: BentoGridProps) {
-  const desktopColsClass =
-    columns === 2
-      ? 'lg:grid-cols-2'
-      : columns === 3
-        ? 'lg:grid-cols-3'
-        : 'lg:grid-cols-4';
-
   const entries: RenderEntry[] = [
     ...items.map((item, idx) => ({
       kind: 'card' as const,
@@ -104,11 +158,40 @@ export default function BentoGrid({
       : []),
   ].sort((a, b) => a.order - b.order);
 
+  const carouselIndex = entries.findIndex((e) => e.kind === 'carousel');
+  const topEntries =
+    carouselIndex >= 0 ? entries.slice(0, carouselIndex) : entries;
+  const bottomEntries =
+    carouselIndex >= 0 ? entries.slice(carouselIndex) : [];
+
+  const topSmallCards = topEntries
+    .filter(
+      (e): e is Extract<RenderEntry, { kind: 'card' }> =>
+        e.kind === 'card' && (e.item.colSpan ?? 1) < 2
+    )
+    .map((e) => e.item);
+
+  const topLargeCard = topEntries.find(
+    (e): e is Extract<RenderEntry, { kind: 'card' }> =>
+      e.kind === 'card' && (e.item.colSpan ?? 1) >= 2
+  )?.item;
+
+  const carouselEntry = bottomEntries.find(
+    (e): e is Extract<RenderEntry, { kind: 'carousel' }> =>
+      e.kind === 'carousel'
+  );
+
+  const bottomSmallCards = bottomEntries
+    .filter(
+      (e): e is Extract<RenderEntry, { kind: 'card' }> => e.kind === 'card'
+    )
+    .map((e) => e.item);
+
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={`w-full bg-[#091E36] py-24 text-white ${className}`}
+      className={`w-full bg-[#091E36] py-20 text-white ${className}`}
     >
       <div className="mx-auto w-full max-w-5xl px-6 md:max-w-6xl lg:max-w-[1280px] lg:px-8">
         {header && (
@@ -132,98 +215,60 @@ export default function BentoGrid({
           </div>
         )}
 
-        <div
-          style={{
-            gap: `${gap}px`,
-            gridAutoRows: `minmax(${rowHeight}px, auto)`,
-          }}
-          className={`mx-auto grid w-full max-w-3xl grid-cols-1 sm:grid-cols-2 md:max-w-5xl lg:max-w-[1160px] ${desktopColsClass}`}
-        >
-          {entries.map((entry) => {
-            if (entry.kind === 'carousel') {
-              const cfg = entry.config;
-              const carouselSpanClass = COL_SPAN_CLASSES[cfg.colSpan ?? 2];
-              const carouselRowClass = ROW_SPAN_CLASSES[cfg.rowSpan ?? 1];
-
-              return (
-                <div
-                  key="bento-carousel"
-                  className={`flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[#0E2847]/70 p-3 sm:p-4 ${carouselSpanClass} ${carouselRowClass}`}
-                >
-                  <div className="flex w-full max-w-full items-center justify-center overflow-hidden">
-                    <Carousel
-                      items={cfg.items}
-                      baseWidth={cfg.baseWidth ?? 540}
-                      aspectRatio={cfg.aspectRatio ?? 1.55}
-                      effect="slide"
-                      indicator="dots"
-                      frame={false}
-                      arrows={false}
-                      loop
-                      autoplay
-                      autoplayDelay={cfg.autoplayDelay ?? 3000}
-                      pauseOnHover
-                      theme="dark"
-                      peek={0}
-                      gap={12}
-                      radius={16}
-                      draggable
-                      round={false}
-                      className="w-full max-w-full overflow-hidden [&>div]:w-full [&>div]:max-w-full [&>div]:overflow-hidden"
-                    />
-                  </div>
-                </div>
-              );
-            }
-
-            const { item } = entry;
-            const spanClass = COL_SPAN_CLASSES[item.colSpan ?? 1];
-            const rSpanClass = ROW_SPAN_CLASSES[item.rowSpan ?? 1];
-            const badgeStyle = BADGE_STYLES[item.badgeVariant ?? 'gold'];
-
-            return (
-              <div
-                key={item.id}
-                className={`flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0E2847] p-6 text-left transition-colors duration-200 hover:border-[#F7C616]/50 ${spanClass} ${rSpanClass}`}
-              >
-                {(item.eyebrow || item.badge) && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-slate-300">
-                      {item.eyebrow ?? ''}
-                    </span>
-                    {item.badge && (
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {item.customContent && (
-                  <div className="mt-3">{item.customContent}</div>
-                )}
-
-                <div className={item.customContent ? 'mt-5' : 'mt-6'}>
-                  <h3
-                    className={`font-bold text-white ${
-                      (item.colSpan ?? 1) >= 2 ? 'text-lg' : 'text-base'
-                    }`}
-                  >
-                    {item.title}
-                  </h3>
-                  <p
-                    className={`mt-1.5 leading-relaxed text-slate-300 ${
-                      (item.colSpan ?? 1) >= 2 ? 'text-sm' : 'text-xs'
-                    }`}
-                  >
-                    {item.description}
-                  </p>
-                </div>
+        <div className="overflow-x-auto pb-2">
+          <div
+            style={{ gap: `${gap}px` }}
+            className="mx-auto flex w-fit items-start"
+          >
+            {/* KLASTER KIRI (484px): 2 kartu 231x231 di atas + Carousel di bawah */}
+            <div
+              style={{ width: `${FIGMA_WIDE_WIDTH}px`, gap: `${gap}px` }}
+              className="flex shrink-0 flex-col"
+            >
+              <div style={{ gap: `${gap}px` }} className="flex">
+                {topSmallCards.map((item) => (
+                  <FigmaSquareCard key={item.id} item={item} />
+                ))}
               </div>
-            );
-          })}
+
+              {carouselEntry && <OriginalCarouselBox cfg={carouselEntry.config} />}
+            </div>
+
+            {/* KLASTER KANAN (484px): Kartu besar 484x363 di atas + 2 kartu 231x231 di bawah */}
+            <div
+              style={{ width: `${FIGMA_WIDE_WIDTH}px`, gap: `${gap}px` }}
+              className="flex shrink-0 flex-col"
+            >
+              {topLargeCard && (
+                <div
+                  style={{
+                    width: `${FIGMA_WIDE_WIDTH}px`,
+                    height: `${FIGMA_WIDE_HEIGHT}px`,
+                  }}
+                  className="flex shrink-0 flex-col justify-between rounded-[28px] border border-white/15 bg-[#0E2847] p-5 text-left transition-colors duration-200 hover:border-[#F7C616]/50"
+                >
+                  {topLargeCard.customContent && (
+                    <div>{topLargeCard.customContent}</div>
+                  )}
+
+                  <div className={topLargeCard.customContent ? 'mt-3' : ''}>
+                    <h3 className="text-lg font-bold text-white">
+                      {topLargeCard.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-[13px]">
+                      {topLargeCard.description}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ gap: `${gap}px` }} className="flex">
+                {bottomSmallCards.map((item) => (
+                  <FigmaSquareCard key={item.id} item={item} />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
