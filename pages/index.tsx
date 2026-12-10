@@ -375,26 +375,26 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="relative h-[460px] w-full max-w-none sm:h-[540px]">
+            <div className="relative h-[480px] w-full max-w-none sm:h-[580px]">
               <FlexCarousel
                 items={BRAND_GUIDELINE_ITEMS}
-                preset="liquid"
+                preset="arch"
                 intro="rise"
-                cardHeight={0.65}
+                cardHeight={0.64}
                 gap={0}
-                squeeze={0.08}
+                squeeze={0.05}
                 focusOnClick={false}
                 captions={false}
                 fit="landscape"
                 radius={0}
-                lensWidth={0.74}
-                lensHeight={1.18}
-                tilt={62}
-                roundness={1}
-                bend={0.34}
-                reach={0.38}
-                curl="twist"
-                dispersion={0.45}
+                lensWidth={1.05}
+                lensHeight={1.15}
+                tilt={0}
+                roundness={0.9}
+                bend={0.26}
+                reach={0.45}
+                curl="rise"
+                dispersion={0.28}
                 liquid={0}
                 followCursor={false}
                 autoplay
