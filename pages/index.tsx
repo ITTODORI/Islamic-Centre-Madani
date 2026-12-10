@@ -331,7 +331,7 @@ export default function Home() {
               </p>
 
               <a
-                href="#jejak-perjalanan"
+                href="#brand-guideline"
                 className="group mt-7 inline-flex items-center gap-2 rounded-full border border-[#134377]/20 bg-white px-5 py-2.5 text-sm font-semibold text-[#134377] shadow-xs transition-all duration-300 hover:border-[#134377] hover:bg-[#134377] hover:text-white"
               >
                 Jejak Perjalanan
@@ -379,26 +379,17 @@ export default function Home() {
 
           {/* SECTION FLEX CAROUSEL */}
           <section
-            id="jejak-perjalanan"
+            id="Brand-Guideline"
             aria-labelledby="flex-carousel-heading"
             className="w-full max-w-none px-0 pt-12 pb-20"
           >
-            <div className="mx-auto mb-12 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
+            <div className="mx-auto mb-8 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
               <h2
                 id="flex-carousel-heading"
-                className="mt-3 text-2xl font-bold text-[#134377] sm:text-4xl"
+                className="mt-20 text-2xl font-bold text-[#134377] sm:text-4xl"
               >
-                Dari Yatama Grobogan Menuju Madani
+                Brand Guideline & Visual Identity
               </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan pendampingan
-                anak-anak yatim, piatu, dan dhuafa di wilayah Grobogan dan sekitarnya, pada tahun
-                2026 dilakukan transformasi kelembagaan menjadi{' '}
-                <span className="font-semibold text-[#134377]">
-                  Yayasan Islamic Centre Madani
-                </span>{' '}
-                sebagai langkah perluasan bidang pengabdian kepada masyarakat.
-              </p>
             </div>
 
             <div className="relative h-[460px] w-full max-w-none sm:h-[540px]">
@@ -413,6 +404,18 @@ export default function Home() {
                 followCursor={false}
                 captureWheel={false}
               />
+            </div>
+
+            <div className="mx-auto mt-8 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
+              <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan pendampingan
+                anak-anak yatim, piatu, dan dhuafa di wilayah Grobogan dan sekitarnya, pada tahun
+                2026 dilakukan transformasi kelembagaan menjadi{' '}
+                <span className="font-semibold text-[#134377]">
+                  Yayasan Islamic Centre Madani
+                </span>{' '}
+                sebagai langkah perluasan bidang pengabdian kepada masyarakat.
+              </p>
             </div>
           </section>
 
