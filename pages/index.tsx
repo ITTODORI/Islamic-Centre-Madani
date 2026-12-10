@@ -6,7 +6,7 @@ import GradualBlur from './components/GradualBlur';
 import CardNav from './components/CardNav';
 import BentoGrid, { type BentoGridItem } from './components/BentoGrid';
 import Footer from './components/Footer';
-import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
+import FlexCarousel from './components/FlexCarousel';
 import { withBasePath } from '../lib/site-path';
 
 const SLIDER_ITEMS = [
@@ -53,22 +53,22 @@ const FEATURE_CARDS = [
   },
 ];
 
-const STACK_ITEMS = [
-  { src: '/src/Brand Guideline/Logo Profile.png', alt: 'Logo Profile' },
-  { src: '/src/Brand Guideline/Primary Logo.png', alt: 'Primary Logo' },
-  { src: '/src/Brand Guideline/Secondary Logo.png', alt: 'Secondary Logo' },
-  { src: '/src/Brand Guideline/Concept Logo.png', alt: 'Concept Logo' },
-  { src: '/src/Brand Guideline/Clear Space.png', alt: 'Clear Space' },
-  { src: '/src/Brand Guideline/Logotype.png', alt: 'Logo Type' },
-  { src: '/src/Brand Guideline/Our Color.png', alt: 'Our Color' },
-  { src: '/src/Brand Guideline/Typography.png', alt: 'Typography' },
-  { src: '/src/Brand Guideline/Visual Graphic.png', alt: 'Visual Graphic' },
-  { src: '/src/Brand Guideline/Patterns.png', alt: 'Pattern' },
-  { src: '/src/Brand Guideline/Mockup.png', alt: 'Mockup' },
-  { src: '/src/Brand Guideline/Mockup-1.png', alt: 'Mockup 1' },
-  { src: '/src/Brand Guideline/Mockup-2.png', alt: 'Mockup 2' },
-  { src: '/src/Brand Guideline/Mockup-3.png', alt: 'Mockup 3' },
-  { src: '/src/Brand Guideline/Mockup-4.png', alt: 'Mockup 4' },
+const BRAND_GUIDELINE_ITEMS = [
+  { src: withBasePath('/src/Brand Guideline/Logo Profile.png'), alt: 'Logo Profile', title: 'Logo Profile' },
+  { src: withBasePath('/src/Brand Guideline/Primary Logo.png'), alt: 'Primary Logo', title: 'Primary Logo' },
+  { src: withBasePath('/src/Brand Guideline/Secondary Logo.png'), alt: 'Secondary Logo', title: 'Secondary Logo' },
+  { src: withBasePath('/src/Brand Guideline/Concept Logo.png'), alt: 'Concept Logo', title: 'Concept Logo' },
+  { src: withBasePath('/src/Brand Guideline/Clear Space.png'), alt: 'Clear Space', title: 'Clear Space' },
+  { src: withBasePath('/src/Brand Guideline/Logotype.png'), alt: 'Logo Type', title: 'Logo Type' },
+  { src: withBasePath('/src/Brand Guideline/Our Color.png'), alt: 'Our Color', title: 'Our Color' },
+  { src: withBasePath('/src/Brand Guideline/Typography.png'), alt: 'Typography', title: 'Typography' },
+  { src: withBasePath('/src/Brand Guideline/Visual Graphic.png'), alt: 'Visual Graphic', title: 'Visual Graphic' },
+  { src: withBasePath('/src/Brand Guideline/Patterns.png'), alt: 'Pattern', title: 'Pattern' },
+  { src: withBasePath('/src/Brand Guideline/Mockup.png'), alt: 'Mockup', title: 'Mockup' },
+  { src: withBasePath('/src/Brand Guideline/Mockup-1.png'), alt: 'Mockup 1', title: 'Mockup 1' },
+  { src: withBasePath('/src/Brand Guideline/Mockup-2.png'), alt: 'Mockup 2', title: 'Mockup 2' },
+  { src: withBasePath('/src/Brand Guideline/Mockup-3.png'), alt: 'Mockup 3', title: 'Mockup 3' },
+  { src: withBasePath('/src/Brand Guideline/Mockup-4.png'), alt: 'Mockup 4', title: 'Mockup 4' },
 ];
 
 const NEWS_CAROUSEL_ITEMS = [
@@ -348,18 +348,18 @@ export default function Home() {
             </AnimatedContent>
           </section>
 
-          {/* SECTION SCROLL STACK */}
+          {/* SECTION FLEX CAROUSEL */}
           <section
             id="jejak-perjalanan"
-            aria-labelledby="scroll-stack-heading"
-            className="mx-auto w-full max-w-4xl px-6 pt-12 pb-20 md:max-w-6xl lg:max-w-[1280px] lg:px-8"
+            aria-labelledby="flex-carousel-heading"
+            className="w-full max-w-none px-0 pt-12 pb-20"
           >
-            <div className="mb-12 text-center">
+            <div className="mx-auto mb-12 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
               <span className="inline-block rounded-full bg-[#134377]/10 px-4 py-1 text-xs font-semibold tracking-wide text-[#134377]">
                 Jejak Perjalanan
               </span>
               <h2
-                id="scroll-stack-heading"
+                id="flex-carousel-heading"
                 className="mt-3 text-2xl font-bold text-[#134377] sm:text-4xl"
               >
                 Dari Yatama Grobogan Menuju Madani
@@ -375,30 +375,32 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mx-auto w-full max-w-3xl md:max-w-5xl lg:max-w-[1160px]">
-              <ScrollStack
-                useWindowScroll
-                stackPosition="10%"
-                itemDistance={130}
-                itemStackDistance={16}
-                baseScale={0.97}
-                itemScale={0.02}
-                dimAmount={0.22}
-                maxVisibleItems={6}
-              >
-                {STACK_ITEMS.map((item, idx) => (
-                  <ScrollStackItem
-                    key={idx}
-                    itemClassName="!p-0 !h-auto overflow-hidden bg-white rounded-[24px] md:rounded-[32px] lg:rounded-[36px]"
-                  >
-                    <img
-                      src={withBasePath(item.src)}
-                      alt={item.alt}
-                      className="block h-auto w-full object-contain"
-                    />
-                  </ScrollStackItem>
-                ))}
-              </ScrollStack>
+            <div className="relative h-[460px] w-full max-w-none sm:h-[540px]">
+              <FlexCarousel
+                items={BRAND_GUIDELINE_ITEMS}
+                preset="liquid"
+                intro="rise"
+                cardHeight={0.65}
+                gap={0}
+                squeeze={0.08}
+                focusOnClick={false}
+                captions={false}
+                fit="landscape"
+                radius={0}
+                lensWidth={0.74}
+                lensHeight={1.18}
+                tilt={62}
+                roundness={1}
+                bend={0.34}
+                reach={0.38}
+                curl="twist"
+                dispersion={0.45}
+                liquid={0}
+                followCursor={false}
+                autoplay
+                interval={4}
+                captureWheel={false}
+              />
             </div>
           </section>
 
