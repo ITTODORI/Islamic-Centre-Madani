@@ -9,6 +9,36 @@ import Footer from './components/Footer';
 import FlexCarousel from './components/FlexCarousel';
 import { withBasePath } from '../lib/site-path';
 
+const CAROUSEL_CONFIG = {
+  // Size & layout
+  cardHeight: 0.64,
+  gap: 0,
+  squeeze: 0.05,
+  radius: 0,
+  fit: 'landscape' as const,
+  autoplay: true,
+  interval: 4,
+  // Curvature & flow
+  curveLift: 0.65,
+  curveBand: 0.95,
+  curveTilt: 0.45,
+  curveSkewX: 0.28,
+
+  // Lens Dispersion & Refraction
+  lensWidth: 1.05,
+  lensHeight: 1.15,
+  tilt: 0,
+  roundness: 0.9,
+  bend: 0.26,
+  reach: 0.45,
+  curl: 'rise' as const,
+  dispersion: 0.28,
+  sideStart: 0.22,
+  sideRefractX: 0.52,
+  sideRefractY: 0.34,
+  sideDispersion: 1.65,
+};
+
 const SLIDER_ITEMS = [
   {
     image: withBasePath('/src/Brand Guideline/Logo Profile.png'),
@@ -375,31 +405,17 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="relative h-[480px] w-full max-w-none sm:h-[580px]">
+            <div className="relative h-[460px] w-full max-w-none sm:h-[540px]">
               <FlexCarousel
                 items={BRAND_GUIDELINE_ITEMS}
                 preset="arch"
                 intro="rise"
-                cardHeight={0.64}
-                gap={0}
-                squeeze={0.05}
                 focusOnClick={false}
                 captions={false}
-                fit="landscape"
-                radius={0}
-                lensWidth={1.05}
-                lensHeight={1.15}
-                tilt={0}
-                roundness={0.9}
-                bend={0.26}
-                reach={0.45}
-                curl="rise"
-                dispersion={0.28}
                 liquid={0}
                 followCursor={false}
-                autoplay
-                interval={4}
                 captureWheel={false}
+                {...CAROUSEL_CONFIG}
               />
             </div>
           </section>
