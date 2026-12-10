@@ -74,17 +74,20 @@ const STACK_ITEMS = [
 const NEWS_CAROUSEL_ITEMS = [
   {
     title: 'Transformasi Kelembagaan 2026',
-    description: 'Dari Yayasan Yatama Grobogan menuju Yayasan Islamic Centre Madani.',
+    description:
+      'Dari Yayasan Yatama Grobogan menuju Yayasan Islamic Centre Madani.',
     image: withBasePath('/src/Brand Guideline/Logo Profile.png'),
   },
   {
     title: 'Pendampingan & Santunan Rutin',
-    description: 'Program pengasuhan dan pembinaan anak yatim, piatu, serta dhuafa.',
+    description:
+      'Program pengasuhan dan pembinaan anak yatim, piatu, serta dhuafa.',
     image: withBasePath('/src/Brand Guideline/Visual Graphic.png'),
   },
   {
     title: 'Kajian & Pembinaan Umat',
-    description: 'Agenda dakwah, pendidikan karakter, dan pemberdayaan masyarakat.',
+    description:
+      'Agenda dakwah, pendidikan karakter, dan pemberdayaan masyarakat.',
     image: withBasePath('/src/Brand Guideline/Patterns.png'),
   },
 ];
@@ -120,7 +123,7 @@ const BENTO_ITEMS: BentoGridItem[] = [
       'Perluasan pengabdian sosial, dakwah, dan pendidikan Islam sebagai pusat kegiatan masyarakat yang berkelanjutan.',
     colSpan: 2,
     customContent: (
-      <div className="rounded-2xl border border-white/10 bg-[#123156] p-4 sm:p-5">
+      <div className="rounded-2xl border border-white/10 bg-[#123156] p-3.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-100">
             Transformasi Kelembagaan
@@ -130,29 +133,29 @@ const BENTO_ITEMS: BentoGridItem[] = [
           </span>
         </div>
         <p
-          className="mt-3 text-right text-base font-semibold text-[#F7C616]"
+          className="mt-2 text-right text-sm font-semibold text-[#F7C616]"
           dir="rtl"
         >
           مؤسسة المركز الإسلامي المدني
         </p>
-        <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
-          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
+        <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
             <span className="block text-xs font-bold text-white">Sosial</span>
-            <span className="mt-0.5 block text-[11px] text-slate-300">
+            <span className="mt-0.5 block text-[10px] text-slate-300">
               Yatim &amp; Dhuafa
             </span>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
             <span className="block text-xs font-bold text-white">Dakwah</span>
-            <span className="mt-0.5 block text-[11px] text-slate-300">
+            <span className="mt-0.5 block text-[10px] text-slate-300">
               Syiar Umat
             </span>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2.5 py-2">
+          <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
             <span className="block text-xs font-bold text-white">
               Pendidikan
             </span>
-            <span className="mt-0.5 block text-[11px] text-slate-300">
+            <span className="mt-0.5 block text-[10px] text-slate-300">
               Generasi Madani
             </span>
           </div>
@@ -402,8 +405,7 @@ export default function Home() {
           {/* SECTION BENTO GRID */}
           <BentoGrid
             id="ringkasan-madani"
-            columns={4}
-            gap={20}
+            gap={22}
             header={{
               pill: 'Pilar & Ringkasan',
               title: 'Ruang Lingkup Pengabdian Madani',
@@ -414,7 +416,7 @@ export default function Home() {
             carousel={{
               order: 4,
               colSpan: 2,
-              baseWidth: 540,
+              baseWidth: 452,
               aspectRatio: 1.55,
               autoplayDelay: 3000,
               items: NEWS_CAROUSEL_ITEMS,
