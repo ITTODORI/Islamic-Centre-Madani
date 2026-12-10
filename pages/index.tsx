@@ -406,6 +406,7 @@ export default function Home() {
 
             <div className="relative h-[460px] w-full max-w-none sm:h-[540px]">
               <FlexCarousel
+                {...CAROUSEL_CONFIG}
                 items={BRAND_GUIDELINE_ITEMS}
                 preset="arch"
                 intro="rise"
@@ -414,7 +415,6 @@ export default function Home() {
                 liquid={0}
                 followCursor={false}
                 captureWheel={false}
-                {...CAROUSEL_CONFIG}
               />
             </div>
           </section>
