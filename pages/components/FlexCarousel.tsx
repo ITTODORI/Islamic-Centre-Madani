@@ -27,6 +27,10 @@ interface PresetValues {
   dispersion: number;
   liquid: number;
   followCursor: boolean;
+  sideStart: number;
+  sideRefractX: number;
+  sideRefractY: number;
+  sideDispersion: number;
 }
 
 export interface FlexCarouselProps extends Partial<PresetValues> {
@@ -51,10 +55,6 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   curveBand?: number;
   curveTilt?: number;
   curveSkewX?: number;
-  sideStart?: number;
-  sideRefractX?: number;
-  sideRefractY?: number;
-  sideDispersion?: number;
 }
 
 interface Settings extends PresetValues {
@@ -180,7 +180,11 @@ const BEND_PRESETS: Record<BendPreset, PresetValues> = {
     curl: 'twist',
     dispersion: 0.45,
     liquid: 0,
-    followCursor: false
+    followCursor: false,
+    sideStart: 0.22,
+    sideRefractX: 0.52,
+    sideRefractY: 0.34,
+    sideDispersion: 1.65
   },
   ribbon: {
     lensWidth: 0.8,
@@ -192,7 +196,11 @@ const BEND_PRESETS: Record<BendPreset, PresetValues> = {
     curl: 'twist',
     dispersion: 0.4,
     liquid: 0,
-    followCursor: false
+    followCursor: false,
+    sideStart: 0.22,
+    sideRefractX: 0.52,
+    sideRefractY: 0.34,
+    sideDispersion: 1.65
   },
   vortex: {
     lensWidth: 0.7,
@@ -204,19 +212,27 @@ const BEND_PRESETS: Record<BendPreset, PresetValues> = {
     curl: 'twist',
     dispersion: 0.5,
     liquid: 0,
-    followCursor: false
+    followCursor: false,
+    sideStart: 0.22,
+    sideRefractX: 0.52,
+    sideRefractY: 0.34,
+    sideDispersion: 1.65
   },
   arch: {
-    lensWidth: 0.8,
-    lensHeight: 0.8,
+    lensWidth: 1.05,
+    lensHeight: 1.15,
     tilt: 0,
-    roundness: 1,
-    bend: 0.3,
-    reach: 0.36,
+    roundness: 0.9,
+    bend: 0.26,
+    reach: 0.45,
     curl: 'rise',
-    dispersion: 0.4,
+    dispersion: 0.35,
     liquid: 0,
-    followCursor: false
+    followCursor: false,
+    sideStart: 0.22,
+    sideRefractX: 0.65,
+    sideRefractY: 0.42,
+    sideDispersion: 1.85
   }
 };
 
@@ -322,6 +338,10 @@ uniform float uCurl;
 uniform float uDispersion;
 uniform float uStrength;
 uniform float uSceneAlpha;
+uniform float uSideStart;
+uniform float uSideRefractX;
+uniform float uSideRefractY;
+uniform float uSideDispersion;
 out vec4 fragColor;
 
 void main() {
@@ -347,21 +367,20 @@ void main() {
   float reachX = clamp(rel.x / (uResolution.x * 0.5), -1.0, 1.0);
   float normY = clamp(rel.y / max(uHalf.y, 1.0), -1.5, 1.5);
 
-  float centerClear = smoothstep(0.08, 0.55, abs(reachX));
-  float archProfile = (1.0 - smoothstep(0.15, 0.95, abs(reachX))) * (0.25 + 0.75 * centerClear);
-
-  float sideEdge = smoothstep(0.22, 0.96, abs(reachX));
+  float sideEdge = smoothstep(uSideStart, 0.96, abs(reachX));
   float sideSign = sign(reachX);
+  float centerClear = sideEdge;
 
+  float archProfile = (1.0 - smoothstep(0.2, 0.95, abs(reachX))) * (0.2 + 0.8 * sideEdge);
   float sideTilt = reachX * 0.45;
   float lensBand = normY * 0.95;
   float dir = uCurl == 0.0 ? 1.0 : sign(uCurl);
 
-  float curveY = (archProfile * 0.65 + lensBand * centerClear) * dir;
-  float lift = ramp * curveY * uFlow * uStrength * (0.2 + 0.8 * centerClear);
+  float curveY = (archProfile * 0.65 + lensBand * sideEdge) * dir;
+  float lift = ramp * curveY * uFlow * uStrength * (0.15 + 0.85 * sideEdge);
 
-  float sideRefractX = sideEdge * sideSign * (0.25 + slope * 0.52) * uFlow * uStrength;
-  float sideRefractY = sideEdge * normY * (0.14 + slope * 0.34) * uFlow * uStrength;
+  float sideRefractX = sideEdge * sideSign * (0.25 + slope * uSideRefractX) * uFlow * uStrength;
+  float sideRefractY = sideEdge * normY * (0.14 + slope * uSideRefractY) * uFlow * uStrength;
   float skewX = ramp * normY * reachX * 0.28 * uFlow * uStrength * centerClear;
 
   vec2 drift = vec2(-skewX - sideRefractX, -lift - sideRefractY + sideTilt * ramp * uFlow * uStrength * 0.2);
@@ -375,11 +394,11 @@ void main() {
 
   vec4 color = textureGrad(tScene, shifted, gx, gy);
 
-  float edgeBoost = sideEdge * 1.65;
-  vec2 spread = vec2(
-    sideEdge * sideSign * (0.22 + slope * 0.65),
+  float edgeBoost = sideEdge * uSideDispersion;
+  vec2 spread = sideEdge * vec2(
+    sideSign * (0.35 + slope * 0.85),
     curveY * slope * edgeBoost
-  ) * uFlow * uStrength / uResolution * uDispersion;
+  ) * uFlow * uStrength / uResolution * uDispersion * 2.2;
 
   float spreadPx = length(spread * texels);
   if (color.a > 0.002 && spreadPx > 0.25) {
@@ -441,6 +460,10 @@ const FlexCarousel = ({
   dispersion,
   liquid,
   followCursor,
+  sideStart,
+  sideRefractX,
+  sideRefractY,
+  sideDispersion,
   squeeze = 0.2,
   focusOnClick = true,
   autoplay = false,
@@ -487,6 +510,10 @@ const FlexCarousel = ({
       dispersion: pick(dispersion, 'dispersion'),
       liquid: pick(liquid, 'liquid'),
       followCursor: pick(followCursor, 'followCursor'),
+      sideStart: pick(sideStart, 'sideStart'),
+      sideRefractX: pick(sideRefractX, 'sideRefractX'),
+      sideRefractY: pick(sideRefractY, 'sideRefractY'),
+      sideDispersion: pick(sideDispersion, 'sideDispersion'),
       squeeze,
       focusOnClick,
       autoplay,
@@ -569,7 +596,11 @@ const FlexCarousel = ({
       uCurl: { value: 0 },
       uDispersion: { value: 0 },
       uStrength: { value: 0 },
-      uSceneAlpha: { value: 0 }
+      uSceneAlpha: { value: 0 },
+      uSideStart: { value: 0.22 },
+      uSideRefractX: { value: 0.52 },
+      uSideRefractY: { value: 0.34 },
+      uSideDispersion: { value: 1.65 }
     };
     const lensMesh = new Mesh(gl, {
       geometry: new Triangle(gl),
@@ -1139,6 +1170,10 @@ const FlexCarousel = ({
         lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
         lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
         lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
+        lensUniforms.uSideStart.value = s.sideStart;
+        lensUniforms.uSideRefractX.value = s.sideRefractX;
+        lensUniforms.uSideRefractY.value = s.sideRefractY;
+        lensUniforms.uSideDispersion.value = s.sideDispersion;
         renderer.render({ scene: lensMesh });
       }
 
