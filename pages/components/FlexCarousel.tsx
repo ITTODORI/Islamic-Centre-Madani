@@ -742,9 +742,13 @@ const FlexCarousel = ({
     };
 
     const metrics = (s: Settings): Metrics => {
-      const cardH = Math.max(24, s.cardHeight * height);
+      const isMobile = width < 640;
+      const isTablet = width >= 640 && width < 1024;
+      const responsiveHeightScale = isMobile ? 0.78 : isTablet ? 0.9 : 1;
+      const cardH = Math.max(24, s.cardHeight * height * responsiveHeightScale);
       const fixed = FIT_ASPECT[s.fit];
-      const widths = slots.map(slot => (fixed || slot.aspect) * cardH);
+      const maxCardW = isMobile ? width * 0.76 : isTablet ? width * 0.62 : Infinity;
+      const widths = slots.map(slot => Math.min((fixed || slot.aspect) * cardH, maxCardW));
       const centers: number[] = [];
       let cursor = 0;
       for (let i = 0; i < widths.length; i++) {
@@ -923,6 +927,8 @@ const FlexCarousel = ({
 
       const m = metrics(s);
       const n = slots.length;
+      const isMobile = width < 640;
+      const mobileFactor = isMobile ? 0.65 : 1;
       let animating = false;
 
       if (resnap) {
@@ -1073,8 +1079,8 @@ const FlexCarousel = ({
         animating = true;
 
       const cardH = m.cardH;
-      let halfW = (s.lensWidth * width) / 2;
-      let halfH = (s.lensHeight * width) / 2;
+      let halfW = (s.lensWidth * width * (isMobile ? 1.15 : 1)) / 2;
+      let halfH = (s.lensHeight * width * (isMobile ? 0.9 : 1)) / 2;
       const squash = Math.abs(deform) * liquidAmount;
       halfW *= 1 + squash * 0.16;
       halfH *= 1 - squash * 0.08;
@@ -1119,8 +1125,9 @@ const FlexCarousel = ({
               }
             }
             const cw = w * scale;
+            const ch = (FIT_ASPECT[s.fit] ? cw / FIT_ASPECT[s.fit] : cardH) * scale;
             if (alpha <= 0.001 || x + cw / 2 < -40 || x - cw / 2 > width + 40) continue;
-            draws.push({ i, rel, x, y: homeY + (fx ? fx.y : 0), cw, ch: cardH * scale, alpha });
+            draws.push({ i, rel, x, y: homeY + (fx ? fx.y : 0), cw, ch, alpha });
           }
         }
         draws.sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel));
@@ -1165,14 +1172,15 @@ const FlexCarousel = ({
         const inner = Math.max(4, s.reach * (spanW + spanH) * 0.5);
         lensUniforms.uInner.value = inner;
         lensUniforms.uOuter.value = inner * 1.6;
-        lensUniforms.uFlow.value = s.bend * (spanW + spanH) * 0.45;
+        lensUniforms.uFlow.value = s.bend * (spanW + spanH) * 0.45 * mobileFactor;
         lensUniforms.uCurl.value = s.curl === 'rise' ? 1 : s.curl === 'fall' ? -1 : 0;
-        lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
+        lensUniforms.uDispersion.value =
+          s.dispersion * 0.14 * mobileFactor * (1 + Math.abs(deform) * liquidAmount * 1.2);
         lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
         lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
-        lensUniforms.uSideStart.value = s.sideStart;
-        lensUniforms.uSideRefractX.value = s.sideRefractX;
-        lensUniforms.uSideRefractY.value = s.sideRefractY;
+        lensUniforms.uSideStart.value = isMobile ? 0.34 : s.sideStart;
+        lensUniforms.uSideRefractX.value = s.sideRefractX * mobileFactor;
+        lensUniforms.uSideRefractY.value = s.sideRefractY * mobileFactor;
         lensUniforms.uSideDispersion.value = s.sideDispersion;
         renderer.render({ scene: lensMesh });
       }
