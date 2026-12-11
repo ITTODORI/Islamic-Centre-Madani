@@ -47,13 +47,13 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   onSelect?: (index: number, item: FlexCarouselItem) => void;
   className?: string;
   style?: CSSProperties;
-  curveLift?: number;      
-  curveBand?: number;      
-  curveTilt?: number;      
-  curveSkewX?: number;     
-  sideStart?: number;      
-  sideRefractX?: number;   
-  sideRefractY?: number;   
+  curveLift?: number;
+  curveBand?: number;
+  curveTilt?: number;
+  curveSkewX?: number;
+  sideStart?: number;
+  sideRefractX?: number;
+  sideRefractY?: number;
   sideDispersion?: number;
 }
 
@@ -346,7 +346,9 @@ void main() {
 
   float reachX = clamp(rel.x / (uResolution.x * 0.5), -1.0, 1.0);
   float normY = clamp(rel.y / max(uHalf.y, 1.0), -1.5, 1.5);
-  float archProfile = 1.0 - smoothstep(0.0, 0.92, abs(reachX));
+
+  float centerClear = smoothstep(0.08, 0.55, abs(reachX));
+  float archProfile = (1.0 - smoothstep(0.15, 0.95, abs(reachX))) * (0.25 + 0.75 * centerClear);
 
   float sideEdge = smoothstep(0.22, 0.96, abs(reachX));
   float sideSign = sign(reachX);
@@ -355,12 +357,12 @@ void main() {
   float lensBand = normY * 0.95;
   float dir = uCurl == 0.0 ? 1.0 : sign(uCurl);
 
-  float curveY = (archProfile * 0.65 + lensBand) * dir;
-  float lift = ramp * curveY * uFlow * uStrength;
+  float curveY = (archProfile * 0.65 + lensBand * centerClear) * dir;
+  float lift = ramp * curveY * uFlow * uStrength * (0.2 + 0.8 * centerClear);
 
   float sideRefractX = sideEdge * sideSign * (0.25 + slope * 0.52) * uFlow * uStrength;
   float sideRefractY = sideEdge * normY * (0.14 + slope * 0.34) * uFlow * uStrength;
-  float skewX = ramp * normY * reachX * 0.28 * uFlow * uStrength;
+  float skewX = ramp * normY * reachX * 0.28 * uFlow * uStrength * centerClear;
 
   vec2 drift = vec2(-skewX - sideRefractX, -lift - sideRefractY + sideTilt * ramp * uFlow * uStrength * 0.2);
   vec2 shifted = uv + drift / uResolution;
@@ -373,7 +375,7 @@ void main() {
 
   vec4 color = textureGrad(tScene, shifted, gx, gy);
 
-  float edgeBoost = 0.25 + sideEdge * 1.65;
+  float edgeBoost = sideEdge * 1.65;
   vec2 spread = vec2(
     sideEdge * sideSign * (0.22 + slope * 0.65),
     curveY * slope * edgeBoost
