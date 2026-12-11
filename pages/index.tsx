@@ -28,14 +28,14 @@ const CAROUSEL_CONFIG = {
   lensHeight: 1.15,
   tilt: 0,
   roundness: 0.9,
-  bend: 0.14,
+  bend: 0.26,
   reach: 0.45,
   curl: 'rise' as const,
-  dispersion: 0.08,
-  sideStart: 0.28,
-  sideRefractX: 0.52,
-  sideRefractY: 0.34,
-  sideDispersion: 1.65,
+  dispersion: 0.35,
+  sideStart: 0.22,
+  sideRefractX: 0.65,
+  sideRefractY: 0.42,
+  sideDispersion: 1.85,
 };
 
 const SLIDER_ITEMS = [
