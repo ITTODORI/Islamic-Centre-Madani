@@ -171,7 +171,7 @@ const BENTO_ITEMS: BentoGridItem[] = [
           <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
             <span className="block text-xs font-bold text-white">Sosial</span>
             <span className="mt-0.5 block text-[10px] text-slate-300">
-              Yatim &amp; Dhuafa
+              Yatim & Dhuafa
             </span>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#0B203A] px-2 py-1.5">
@@ -253,7 +253,7 @@ export default function Home() {
         />
 
         {/* Navbar */}
-        <header className="sticky top-0 z-50 px-6 pt-4">
+        <header className="sticky top-0 z-50 px-4 pt-3 sm:px-6 sm:pt-4">
           <CardNav
             theme="light"
             surface="liquid"
@@ -275,7 +275,7 @@ export default function Home() {
         <main className="relative z-10">
           <section
             aria-label="Sorotan Utama"
-            className="relative -mt-20 aspect-[16/9] min-h-[240px] max-h-[760px] w-full overflow-hidden"
+            className="relative -mt-20 aspect-[4/3] min-h-[260px] max-h-[760px] w-full overflow-hidden sm:aspect-[16/9]"
           >
             <MorphSlider
               items={SLIDER_ITEMS}
@@ -298,7 +298,7 @@ export default function Home() {
           </section>
 
           {/* SECTION HOME */}
-          <section className="mx-auto flex max-w-5xl flex-col items-center px-6 pt-12 pb-20">
+          <section className="mx-auto flex max-w-5xl flex-col items-center px-4 pt-10 pb-16 sm:px-6 sm:pt-12 sm:pb-20">
             <AnimatedContent
               trigger="mount"
               distance={40}
@@ -320,11 +320,11 @@ export default function Home() {
                 <img
                   src={withBasePath('/src/Islamic%20Centre%20Madani.png')}
                   alt="Yayasan Islamic Centre Madani"
-                  className="h-24 w-auto object-contain sm:h-32 md:h-36"
+                  className="h-20 w-auto object-contain sm:h-32 md:h-36"
                 />
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-lg">
                 Merupakan yayasan yang bergerak di bidang sosial, dakwah, dan pendidikan Islam.
                 Perjalanan yayasan ini berawal dari Yayasan Yatama Grobogan yang telah berkhidmat
                 dalam pelayanan sosial sejak tahun 2006.
@@ -349,17 +349,17 @@ export default function Home() {
               animateOpacity
               stagger={0.12}
               delay={0.15}
-              className="mt-14 grid w-full grid-cols-1 gap-5 md:grid-cols-3"
+              className="mt-12 grid w-full grid-cols-1 gap-4 sm:mt-14 sm:gap-5 md:grid-cols-3"
             >
               {FEATURE_CARDS.map((item, index) => {
                 const IconComponent = item.icon;
                 return (
                   <div
                     key={index}
-                    className="rounded-2xl border border-slate-200 bg-white/95 p-7 shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#134377]/40 hover:bg-[#FFFFFF] hover:shadow-md"
+                    className="rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#134377]/40 hover:bg-[#FFFFFF] hover:shadow-md sm:p-7"
                   >
                     <div
-                      className={`mb-6 flex h-11 w-11 items-center justify-center rounded-xl border ${item.badgeClass}`}
+                      className={`mb-5 flex h-11 w-11 items-center justify-center rounded-xl border sm:mb-6 ${item.badgeClass}`}
                     >
                       <IconComponent className={`h-5 w-5 ${item.iconClass}`} />
                     </div>
@@ -379,20 +379,20 @@ export default function Home() {
 
           {/* SECTION FLEX CAROUSEL */}
           <section
-            id="Brand-Guideline"
+            id="brand-guideline"
             aria-labelledby="flex-carousel-heading"
-            className="w-full max-w-none px-0 pt-12 pb-20"
+            className="w-full max-w-none px-0 pt-8 pb-16 sm:pt-12 sm:pb-20"
           >
-            <div className="mx-auto mb-8 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
+            <div className="mx-auto mb-6 max-w-4xl px-4 text-center sm:mb-8 sm:px-6 md:max-w-6xl lg:px-8">
               <h2
                 id="flex-carousel-heading"
-                className="mt-20 text-2xl font-bold text-[#134377] sm:text-4xl"
+                className="mt-8 text-2xl font-bold text-[#134377] sm:mt-16 sm:text-4xl"
               >
                 Brand Guideline & Visual Identity
               </h2>
             </div>
 
-            <div className="relative h-[460px] w-full max-w-none sm:h-[540px]">
+            <div className="relative h-[320px] w-full max-w-none sm:h-[460px] md:h-[540px]">
               <FlexCarousel
                 {...CAROUSEL_CONFIG}
                 items={BRAND_GUIDELINE_ITEMS}
@@ -406,7 +406,7 @@ export default function Home() {
               />
             </div>
 
-            <div className="mx-auto mt-8 max-w-4xl px-6 text-center md:max-w-6xl lg:px-8">
+            <div className="mx-auto mt-6 max-w-4xl px-4 text-center sm:mt-8 sm:px-6 md:max-w-6xl lg:px-8">
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
                 Berawal dari kepedulian terhadap penyantunan, pengasuhan, dan pendampingan
                 anak-anak yatim, piatu, dan dhuafa di wilayah Grobogan dan sekitarnya, pada tahun
