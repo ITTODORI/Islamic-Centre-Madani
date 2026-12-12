@@ -27,7 +27,6 @@ export interface BentoGridItem {
   description: string;
   colSpan?: 1 | 2 | 3 | 4;
   rowSpan?: 1 | 2;
-  /** Konten tambahan kustom di dalam kartu (mis. blok transformasi kelembagaan) */
   customContent?: ReactNode;
 }
 
@@ -58,30 +57,35 @@ const BADGE_STYLES: Record<NonNullable<BentoGridItem['badgeVariant']>, string> =
   sky: 'bg-sky-400/15 text-sky-300 border border-sky-400/30',
 };
 
-const FIGMA_GAP = 22;
-const FIGMA_SMALL_SIZE = 231;
+const FIGMA_GAP = 12;
 const FIGMA_WIDE_WIDTH = 484;
 const FIGMA_WIDE_HEIGHT = 363;
 
-function FigmaSquareCard({ item }: { item: BentoGridItem }) {
+function FigmaSquareCard({
+  item,
+  size,
+}: {
+  item: BentoGridItem;
+  size: number;
+}) {
   const badgeStyle = BADGE_STYLES[item.badgeVariant ?? 'gold'];
 
   return (
     <div
       style={{
-        width: `${FIGMA_SMALL_SIZE}px`,
-        height: `${FIGMA_SMALL_SIZE}px`,
+        width: `${size}px`,
+        height: `${size}px`,
       }}
       className="flex shrink-0 flex-col justify-between rounded-[28px] border border-white/15 bg-[#0E2847] p-5 text-left transition-colors duration-200 hover:border-[#F7C616]/50"
     >
       {(item.eyebrow || item.badge) && (
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-slate-300">
+          <span className="truncate text-xs font-medium text-slate-300">
             {item.eyebrow ?? ''}
           </span>
           {item.badge && (
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
             >
               {item.badge}
             </span>
@@ -93,7 +97,7 @@ function FigmaSquareCard({ item }: { item: BentoGridItem }) {
         <h3 className="text-[15px] font-bold leading-snug text-white">
           {item.title}
         </h3>
-        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+        <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-300">
           {item.description}
         </p>
       </div>
@@ -105,7 +109,7 @@ function OriginalCarouselBox({ cfg }: { cfg: BentoCarouselConfig }) {
   return (
     <div
       style={{ width: `${FIGMA_WIDE_WIDTH}px` }}
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white/15 bg-[#0E2847]/80 p-3.5 sm:p-4"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white/15 bg-[#0E2847]/80 p-3.5 transition-colors duration-200 hover:border-[#F7C616]/50 sm:p-4"
     >
       <div className="flex w-full max-w-full items-center justify-center overflow-hidden">
         <Carousel
@@ -141,6 +145,8 @@ export default function BentoGrid({
   carousel,
   className = '',
 }: BentoGridProps) {
+  const smallCardSize = Math.floor((FIGMA_WIDE_WIDTH - gap) / 2);
+
   const entries: RenderEntry[] = [
     ...items.map((item, idx) => ({
       kind: 'card' as const,
@@ -220,21 +226,25 @@ export default function BentoGrid({
             style={{ gap: `${gap}px` }}
             className="mx-auto flex w-fit items-start"
           >
-            {/* KLASTER KIRI (484px): 2 kartu 231x231 di atas + Carousel di bawah */}
+            {/* Class Left */}
             <div
               style={{ width: `${FIGMA_WIDE_WIDTH}px`, gap: `${gap}px` }}
               className="flex shrink-0 flex-col"
             >
               <div style={{ gap: `${gap}px` }} className="flex">
                 {topSmallCards.map((item) => (
-                  <FigmaSquareCard key={item.id} item={item} />
+                  <FigmaSquareCard
+                    key={item.id}
+                    item={item}
+                    size={smallCardSize}
+                  />
                 ))}
               </div>
 
               {carouselEntry && <OriginalCarouselBox cfg={carouselEntry.config} />}
             </div>
 
-            {/* KLASTER KANAN (484px): Kartu besar 484x363 di atas + 2 kartu 231x231 di bawah */}
+            {/* Class Right */}
             <div
               style={{ width: `${FIGMA_WIDE_WIDTH}px`, gap: `${gap}px` }}
               className="flex shrink-0 flex-col"
@@ -264,7 +274,11 @@ export default function BentoGrid({
 
               <div style={{ gap: `${gap}px` }} className="flex">
                 {bottomSmallCards.map((item) => (
-                  <FigmaSquareCard key={item.id} item={item} />
+                  <FigmaSquareCard
+                    key={item.id}
+                    item={item}
+                    size={smallCardSize}
+                  />
                 ))}
               </div>
             </div>
