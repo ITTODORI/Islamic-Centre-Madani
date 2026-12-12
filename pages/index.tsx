@@ -100,7 +100,7 @@ const BRAND_GUIDELINE_ITEMS = [
   { src: withBasePath('/src/Brand Guideline/Mockup-4.png'), alt: 'Mockup 4', title: 'Mockup 4' },
 ];
 
-const NEWS_CAROUSEL_ITEMS = [
+const BLOG_CAROUSEL = [
   {
     title: 'Transformasi Kelembagaan 2026',
     description:
@@ -422,7 +422,7 @@ export default function Home() {
           {/* SECTION BENTO GRID */}
           <BentoGrid
             id="ringkasan-madani"
-            gap={22}
+            gap={12}
             header={{
               pill: 'Pilar & Ringkasan',
               title: 'Ruang Lingkup Pengabdian Madani',
@@ -436,7 +436,7 @@ export default function Home() {
               baseWidth: 452,
               aspectRatio: 1.55,
               autoplayDelay: 3000,
-              items: NEWS_CAROUSEL_ITEMS,
+              items: BLOG_CAROUSEL,
             }}
           />
         </main>
