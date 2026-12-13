@@ -61,14 +61,67 @@ const BENTO_GAP = 12;
 const BENTO_WIDE_WIDTH = 484;
 const BENTO_WIDE_HEIGHT = 363;
 
+function useCinematicScrollReveal(threshold = 0.14) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      {
+        threshold,
+        rootMargin: '0px 0px -64px 0px',
+      }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return { sectionRef, isVisible };
+}
+
+function getRevealClass(isVisible: boolean, extra = ''): string {
+  return [
+    'transition-[opacity,transform,filter] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+    isVisible
+      ? 'translate-y-0 scale-100 opacity-100 blur-0'
+      : 'translate-y-8 scale-[0.975] opacity-0 blur-[2px]',
+    extra,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 function BentoSmallCard({
   item,
   gap,
   desktopSize,
+  isVisible,
+  delayMs = 0,
 }: {
   item: BentoGridItem;
   gap: number;
   desktopSize: number;
+  isVisible: boolean;
+  delayMs?: number;
 }) {
   const badgeStyle = BADGE_STYLES[item.badgeVariant ?? 'gold'];
 
@@ -78,9 +131,13 @@ function BentoSmallCard({
         {
           '--desktop-size': `${desktopSize}px`,
           '--card-gap': `${gap}px`,
+          transitionDelay: isVisible ? `${delayMs}ms` : '0ms',
         } as React.CSSProperties
       }
-      className="flex aspect-square w-full flex-col justify-between rounded-[24px] border border-white/15 bg-[#0E2847] p-4 text-left transition-colors duration-200 hover:border-[#F7C616]/50 sm:rounded-[28px] sm:p-5 lg:aspect-auto lg:h-[var(--desktop-size)] lg:w-[var(--desktop-size)] lg:shrink-0"
+      className={getRevealClass(
+        isVisible,
+        'flex aspect-square w-full flex-col justify-between rounded-[24px] border border-white/15 bg-[#0E2847] p-4 text-left hover:border-[#F7C616]/50 sm:rounded-[28px] sm:p-5 lg:aspect-auto lg:h-[var(--desktop-size)] lg:w-[var(--desktop-size)] lg:shrink-0'
+      )}
     >
       {(item.eyebrow || item.badge) && (
         <div className="flex items-center justify-between gap-1.5 sm:gap-2">
@@ -109,7 +166,15 @@ function BentoSmallCard({
   );
 }
 
-function BentoCarouselBox({ cfg }: { cfg: BentoCarouselConfig }) {
+function BentoCarouselBox({
+  cfg,
+  isVisible,
+  delayMs = 180,
+}: {
+  cfg: BentoCarouselConfig;
+  isVisible: boolean;
+  delayMs?: number;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [carouselWidth, setCarouselWidth] = useState<number>(cfg.baseWidth ?? 452);
 
@@ -137,8 +202,16 @@ function BentoCarouselBox({ cfg }: { cfg: BentoCarouselConfig }) {
   return (
     <div
       ref={boxRef}
-      style={{ '--desktop-wide': `${BENTO_WIDE_WIDTH}px` } as React.CSSProperties}
-      className="flex w-full items-center justify-center overflow-hidden rounded-[24px] border border-white/15 bg-[#0E2847]/80 p-3.5 transition-colors duration-200 hover:border-[#F7C616]/50 sm:rounded-[28px] sm:p-4 lg:w-[var(--desktop-wide)] lg:shrink-0"
+      style={
+        {
+          '--desktop-wide': `${BENTO_WIDE_WIDTH}px`,
+          transitionDelay: isVisible ? `${delayMs}ms` : '0ms',
+        } as React.CSSProperties
+      }
+      className={getRevealClass(
+        isVisible,
+        'flex w-full items-center justify-center overflow-hidden rounded-[24px] border border-white/15 bg-[#0E2847]/80 p-3.5 hover:border-[#F7C616]/50 sm:rounded-[28px] sm:p-4 lg:w-[var(--desktop-wide)] lg:shrink-0'
+      )}
     >
       <div className="flex w-full max-w-full items-center justify-center overflow-hidden">
         <Carousel
@@ -174,6 +247,7 @@ export default function BentoGrid({
   carousel,
   className = '',
 }: BentoGridProps) {
+  const { sectionRef, isVisible } = useCinematicScrollReveal(0.14);
   const desktopSmallSize = Math.floor((BENTO_WIDE_WIDTH - gap) / 2);
 
   const entries: RenderEntry[] = [
@@ -224,13 +298,25 @@ export default function BentoGrid({
 
   return (
     <section
+      ref={sectionRef}
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={`w-full overflow-x-clip bg-[#091E36] py-14 text-white sm:py-20 ${className}`}
+      className={`relative w-full overflow-x-clip bg-[#091E36] py-14 text-white sm:py-20 ${className}`}
     >
-      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 md:max-w-6xl lg:max-w-[1280px] lg:px-8">
+      {/* Ambient glow sinematik halus saat muncul */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-1/2 -z-0 mx-auto h-72 w-3/4 -translate-y-1/2 rounded-full bg-[#134377]/35 blur-3xl transition-opacity duration-1000 ${
+          isVisible ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 md:max-w-6xl lg:max-w-[1280px] lg:px-8">
         {header && (
-          <div className="mb-8 text-center sm:mb-12">
+          <div
+            style={{ transitionDelay: isVisible ? '0ms' : '0ms' }}
+            className={getRevealClass(isVisible, 'mb-8 text-center sm:mb-12')}
+          >
             {header.pill && (
               <span className="inline-block rounded-full border border-[#F7C616]/30 bg-[#F7C616]/10 px-4 py-1 text-xs font-semibold tracking-wide text-[#F7C616]">
                 {header.pill}
@@ -268,17 +354,25 @@ export default function BentoGrid({
               style={{ gap: `${gap}px` }}
               className="grid grid-cols-2 lg:flex lg:flex-row"
             >
-              {topSmallCards.map((item) => (
+              {topSmallCards.map((item, idx) => (
                 <BentoSmallCard
                   key={item.id}
                   item={item}
                   gap={gap}
                   desktopSize={desktopSmallSize}
+                  isVisible={isVisible}
+                  delayMs={100 + idx * 90}
                 />
               ))}
             </div>
 
-            {carouselEntry && <BentoCarouselBox cfg={carouselEntry.config} />}
+            {carouselEntry && (
+              <BentoCarouselBox
+                cfg={carouselEntry.config}
+                isVisible={isVisible}
+                delayMs={240}
+              />
+            )}
           </div>
 
           {/* Class Right */}
@@ -297,9 +391,13 @@ export default function BentoGrid({
                   {
                     '--desktop-wide': `${BENTO_WIDE_WIDTH}px`,
                     '--desktop-height': `${BENTO_WIDE_HEIGHT}px`,
+                    transitionDelay: isVisible ? '160ms' : '0ms',
                   } as React.CSSProperties
                 }
-                className="flex w-full flex-col justify-between rounded-[24px] border border-white/15 bg-[#0E2847] p-4 text-left transition-colors duration-200 hover:border-[#F7C616]/50 sm:rounded-[28px] sm:p-5 lg:h-[var(--desktop-height)] lg:w-[var(--desktop-wide)] lg:shrink-0"
+                className={getRevealClass(
+                  isVisible,
+                  'flex w-full flex-col justify-between rounded-[24px] border border-white/15 bg-[#0E2847] p-4 text-left hover:border-[#F7C616]/50 sm:rounded-[28px] sm:p-5 lg:h-[var(--desktop-height)] lg:w-[var(--desktop-wide)] lg:shrink-0'
+                )}
               >
                 {topLargeCard.customContent && (
                   <div>{topLargeCard.customContent}</div>
@@ -320,12 +418,14 @@ export default function BentoGrid({
               style={{ gap: `${gap}px` }}
               className="grid grid-cols-2 lg:flex lg:flex-row"
             >
-              {bottomSmallCards.map((item) => (
+              {bottomSmallCards.map((item, idx) => (
                 <BentoSmallCard
                   key={item.id}
                   item={item}
                   gap={gap}
                   desktopSize={desktopSmallSize}
+                  isVisible={isVisible}
+                  delayMs={320 + idx * 90}
                 />
               ))}
             </div>
