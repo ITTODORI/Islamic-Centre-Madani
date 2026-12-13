@@ -392,7 +392,7 @@ export default function Home() {
               </h2>
             </div>
 
-            <div className="relative h-[320px] w-full max-w-none sm:h-[460px] md:h-[540px]">
+            <div className="relative h-[320px] w-full max-w-none sm:h-[460px] md:h-[540px] lg:h-[680px] xl:h-[760px]">
               <FlexCarousel
                 {...CAROUSEL_CONFIG}
                 items={BRAND_GUIDELINE_ITEMS}
