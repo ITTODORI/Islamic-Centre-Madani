@@ -9,6 +9,43 @@ import Footer from './components/Footer';
 import FlexCarousel from './components/FlexCarousel';
 import { withBasePath } from '../lib/site-path';
 
+const NAV_ITEMS = [
+  {
+    label: 'About',
+    description: 'The people and the story behind the studio.',
+    bgColor: 'rgba(255, 255, 255, 0.72)',
+    textColor: '#134377',
+    cardClassName: 'backdrop-blur-md border border-white/50 shadow-sm',
+    links: [
+      { label: 'Company', href: '#brand-guideline', ariaLabel: 'About Company' },
+      { label: 'Careers', href: '#ringkasan-madani', ariaLabel: 'About Careers' },
+    ],
+  },
+  {
+    label: 'Projects',
+    description: 'Selected work from the last few years.',
+    bgColor: 'rgba(255, 255, 255, 0.72)',
+    textColor: '#134377',
+    cardClassName: 'backdrop-blur-md border border-white/50 shadow-sm',
+    links: [
+      { label: 'Featured', href: '#program', ariaLabel: 'Featured Projects' },
+      { label: 'Case studies', href: '#brand-guideline', ariaLabel: 'Project Case Studies' },
+    ],
+  },
+  {
+    label: 'Contact',
+    description: 'Say hello, we read everything.',
+    bgColor: 'rgba(255, 255, 255, 0.72)',
+    textColor: '#134377',
+    cardClassName: 'backdrop-blur-md border border-white/50 shadow-sm',
+    links: [
+      { label: 'Email', href: 'mailto:info@islamiccentremadani.org', ariaLabel: 'Email Contact' },
+      { label: 'X', href: '#footer', ariaLabel: 'X Contact' },
+      { label: 'LinkedIn', href: '#footer', ariaLabel: 'LinkedIn Contact' },
+    ],
+  },
+];
+
 const CAROUSEL_CONFIG = {
   // Curve Size & layout
   cardHeight: 0.64,
@@ -257,6 +294,7 @@ export default function Home() {
           <CardNav
             theme="light"
             surface="liquid"
+            items={NAV_ITEMS}
             logo={withBasePath('/src/Islamic%20Centre%20Madani.png')}
             logoAlt="Logo Yayasan Islamic Centre Madani"
             logoHref={withBasePath('/')}
