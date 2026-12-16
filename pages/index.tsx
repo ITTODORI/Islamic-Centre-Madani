@@ -22,14 +22,14 @@ const NAV_ITEMS = [
     ],
   },
   {
-    label: 'Projects',
+    label: 'Program',
     description: 'Selected work from the last few years.',
     bgColor: 'rgba(255, 255, 255, 0.72)',
     textColor: '#134377',
     cardClassName: 'backdrop-blur-md border border-white/50 shadow-sm',
     links: [
-      { label: 'Featured', href: '#program', ariaLabel: 'Featured Projects' },
-      { label: 'Case studies', href: '#brand-guideline', ariaLabel: 'Project Case Studies' },
+      { label: 'Blog', href: '#blog-carousel', ariaLabel: 'Blog Carousel' },
+      { label: 'Case studies', href: '#brand-guideline', ariaLabel: 'Program Case Studies' },
     ],
   },
   {
@@ -458,6 +458,7 @@ export default function Home() {
           </section>
 
           {/* SECTION BENTO GRID */}
+          <div id="blog-carousel" className="scroll-mt-24" />
           <BentoGrid
             id="ringkasan-madani"
             gap={12}
