@@ -27,6 +27,7 @@ export interface CardNavItem {
   description?: string;
   bgColor?: string;
   textColor?: string;
+  cardClassName?: string;
   links?: CardNavLink[];
 }
 
@@ -90,12 +91,13 @@ const THEMES: Record<string, Record<string, string>> = {
     '--cn-highlight': 'rgba(255, 255, 255, 0.07)',
     '--cn-shadow': '0 24px 48px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
     '--cn-text': '#f4f4f5',
-    '--cn-muted': 'rgba(244, 244, 245, 0.56)',
+    '--cn-muted': 'rgba(244, 244, 245, 0.62)',
     '--cn-hover': 'rgba(255, 255, 255, 0.06)',
     '--cn-ring': 'rgba(244, 244, 245, 0.55)',
-    '--cn-tile': 'linear-gradient(180deg, #34303d 0%, #27242f 100%)',
+    '--cn-tile': 'linear-gradient(180deg, rgba(58, 53, 69, 0.62) 0%, rgba(39, 36, 47, 0.54) 100%)',
+    '--cn-tile-blur': 'blur(18px) saturate(1.5)',
     '--cn-tile-rim':
-      'inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 10px -4px rgba(0, 0, 0, 0.6)',
+      'inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px -10px rgba(0, 0, 0, 0.55)',
     '--cn-cta': 'linear-gradient(180deg, #ffffff 0%, #ebebf0 100%)',
     '--cn-cta-ink': '#121016',
     '--cn-cta-shadow': 'inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -6px rgba(0, 0, 0, 0.6)',
@@ -108,12 +110,13 @@ const THEMES: Record<string, Record<string, string>> = {
     '--cn-highlight': 'rgba(255, 255, 255, 0.95)',
     '--cn-shadow': '0 24px 48px -24px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
     '--cn-text': '#18181b',
-    '--cn-muted': 'rgba(24, 24, 27, 0.56)',
+    '--cn-muted': 'rgba(24, 24, 27, 0.62)',
     '--cn-hover': 'rgba(24, 24, 27, 0.05)',
     '--cn-ring': 'rgba(24, 24, 27, 0.45)',
-    '--cn-tile': 'linear-gradient(180deg, #ffffff 0%, #f8f8fa 100%)',
+    '--cn-tile': 'linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.52) 100%)',
+    '--cn-tile-blur': 'blur(18px) saturate(1.5)',
     '--cn-tile-rim':
-      'inset 0 0 0 1px rgba(24, 24, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 10px -5px rgba(24, 24, 27, 0.22)',
+      'inset 0 0 0 1px rgba(255, 255, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px -12px rgba(24, 24, 27, 0.22)',
     '--cn-cta': 'linear-gradient(180deg, #2c2c31 0%, #18181b 100%)',
     '--cn-cta-ink': '#ffffff',
     '--cn-cta-shadow': 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -6px rgba(24, 24, 27, 0.45)',
@@ -161,15 +164,15 @@ const CONTENT =
   'invisible absolute inset-x-0 top-[var(--cn-bar)] box-border flex flex-col gap-[var(--cn-gap)] px-[var(--cn-inset)] pb-[var(--cn-inset)] [perspective:900px] group-data-[shown]/cn:visible';
 const CARDS = 'flex gap-[var(--cn-gap)] group-data-[narrow]/cn:flex-col';
 const CARD =
-  'group/card relative box-border flex min-h-[var(--cn-card)] min-w-0 flex-[1_1_0] origin-top flex-col gap-[18px] rounded-[calc(var(--cn-radius)_-_var(--cn-inset))] px-[16px] pb-[14px] pt-[16px] [background:var(--cn-tile)] [box-shadow:var(--cn-tile-rim)] text-[var(--cn-text)] will-change-[transform,opacity] data-[tinted]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),0_4px_10px_-4px_rgba(0,0,0,0.45)] group-data-[narrow]/cn:min-h-0 group-data-[narrow]/cn:flex-none group-data-[narrow]/cn:gap-[10px] group-data-[narrow]/cn:px-[14px] group-data-[narrow]/cn:pb-[12px] group-data-[narrow]/cn:pt-[14px]';
+  'group/card relative box-border flex min-h-[var(--cn-card)] min-w-0 flex-[1_1_0] origin-top flex-col gap-[18px] rounded-[calc(var(--cn-radius)_-_var(--cn-inset))] px-[16px] pb-[14px] pt-[16px] [background:var(--cn-tile)] [-webkit-backdrop-filter:var(--cn-tile-blur)] [backdrop-filter:var(--cn-tile-blur)] [box-shadow:var(--cn-tile-rim)] text-[var(--cn-text)] will-change-[transform,opacity] data-[tinted]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_-12px_rgba(0,0,0,0.28)] group-data-[narrow]/cn:min-h-0 group-data-[narrow]/cn:flex-none group-data-[narrow]/cn:gap-[10px] group-data-[narrow]/cn:px-[14px] group-data-[narrow]/cn:pb-[12px] group-data-[narrow]/cn:pt-[14px]';
 const CARD_HEAD = 'flex flex-col gap-[4px]';
 const LABEL = 'text-[17px] font-semibold tracking-[-0.015em]';
 const DESCRIPTION =
-  'm-0 text-[13px] leading-[1.45] text-[var(--cn-muted)] group-data-[tinted]/card:text-inherit group-data-[tinted]/card:opacity-70';
+  'm-0 text-[13px] leading-[1.45] text-[var(--cn-muted)] group-data-[tinted]/card:text-inherit group-data-[tinted]/card:opacity-75';
 const LINKS =
   'm-0 mt-auto flex list-none flex-col gap-[2px] p-0 group-data-[narrow]/cn:flex-row group-data-[narrow]/cn:flex-wrap group-data-[narrow]/cn:gap-x-[16px] group-data-[narrow]/cn:gap-y-[2px]';
 const LINK =
-  'group/link inline-flex cursor-pointer items-center gap-[8px] rounded-[6px] border-0 px-0 py-[3px] [background:none] [font-family:inherit] text-[14px] font-medium text-inherit no-underline opacity-[0.82] outline-none transition-opacity duration-200 ease-[ease] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cn-ring)]';
+  'group/link inline-flex cursor-pointer items-center gap-[8px] rounded-[6px] border-0 px-0 py-[3px] [background:none] [font-family:inherit] text-[14px] font-medium text-inherit no-underline opacity-[0.85] outline-none transition-opacity duration-200 ease-[ease] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cn-ring)]';
 const ARROW = 'relative inline-block h-[14px] w-[14px] flex-none overflow-hidden';
 const ARROW_OUT =
   'absolute inset-0 h-full w-full transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-[110%] group-hover/link:-translate-y-[110%] group-focus-visible/link:translate-x-[110%] group-focus-visible/link:-translate-y-[110%] motion-reduce:transition-none';
@@ -623,7 +626,7 @@ const CardNav = ({
                 ref={element => {
                   cardRefs.current[index] = element;
                 }}
-                className={CARD}
+                className={[CARD, item.cardClassName].filter(Boolean).join(' ')}
                 data-tinted={item.bgColor ? '' : undefined}
                 style={item.bgColor ? { background: item.bgColor, color: item.textColor } : undefined}
               >
