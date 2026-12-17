@@ -1,4 +1,6 @@
+import type { MouseEvent } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { ArrowDown, BookOpen, HeartHandshake, Sparkles } from 'lucide-react';
 import MorphSlider from './components/MorphSlider';
 import AnimatedContent from './components/AnimatedContent';
@@ -254,6 +256,14 @@ const BENTO_ITEMS: BentoGridItem[] = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+
+  const handleBentoSectionClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('a, button')) return;
+    router.push('/program');
+  };
+
   return (
     <>
       <Head>
@@ -459,25 +469,39 @@ export default function Home() {
 
           {/* SECTION BENTO GRID */}
           <div id="blog-carousel" className="scroll-mt-24" />
-          <BentoGrid
-            id="ringkasan-madani"
-            gap={12}
-            header={{
-              pill: 'Pilar & Ringkasan',
-              title: 'Ruang Lingkup Pengabdian Madani',
-              subtitle:
-                'Sinergi pelayanan sosial, pendidikan Islam, dan dakwah dalam susunan grid interaktif.',
+          <div
+            onClick={handleBentoSectionClick}
+            role="button"
+            tabIndex={0}
+            aria-label="Buka halaman Program"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                router.push('/program');
+              }
             }}
-            items={BENTO_ITEMS}
-            carousel={{
-              order: 4,
-              colSpan: 2,
-              baseWidth: 452,
-              aspectRatio: 1.55,
-              autoplayDelay: 3000,
-              items: BLOG_CAROUSEL,
-            }}
-          />
+            className="cursor-pointer outline-none"
+          >
+            <BentoGrid
+              id="ringkasan-madani"
+              gap={12}
+              header={{
+                pill: 'Pilar & Ringkasan',
+                title: 'Ruang Lingkup Pengabdian Madani',
+                subtitle:
+                  'Sinergi pelayanan sosial, pendidikan Islam, dan dakwah dalam susunan grid interaktif.',
+              }}
+              items={BENTO_ITEMS}
+              carousel={{
+                order: 4,
+                colSpan: 2,
+                baseWidth: 452,
+                aspectRatio: 1.55,
+                autoplayDelay: 3000,
+                items: BLOG_CAROUSEL,
+              }}
+            />
+          </div>
         </main>
 
         <Footer />
