@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import CardNav from './components/CardNav';
 import AccordionGallery from './components/AccordionGallery';
@@ -34,7 +35,22 @@ const items = [
   },
 ];
 
+const AUTOPLAY_DELAY_MS = 3500;
+
 export default function ProgramPage() {
+  const [activeIndex, setActiveIndex] = useState(2);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused || items.length === 0) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % items.length);
+    }, AUTOPLAY_DELAY_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
   return (
     <>
       <Head>
@@ -45,7 +61,8 @@ export default function ProgramPage() {
         />
       </Head>
 
-      <div className="relative min-h-screen bg-[#FFFFFF] text-[#134377] selection:bg-[#F7C616] selection:text-[#134377]">
+      <div className="relative flex min-h-screen flex-col bg-[#FFFFFF] text-[#134377] selection:bg-[#F7C616] selection:text-[#134377]">
+        {/* Navigation Header */}
         <header className="sticky top-0 z-50 px-4 pt-3 sm:px-6 sm:pt-4">
           <CardNav
             theme="light"
@@ -65,11 +82,23 @@ export default function ProgramPage() {
           />
         </header>
 
-        <main id="daftar-program" className="relative z-10 px-4 py-8 sm:px-6">
-          <section aria-label="Galeri Program" className="mx-auto w-full max-w-7xl">
+        {/* Main Content */}
+        <main id="daftar-program" className="relative z-10 flex-1">
+          {/* Section Header */}
+          <section
+            aria-label="Head Galeri Program"
+            className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+          >
             <AccordionGallery
               items={items}
               defaultIndex={2}
+              autoplay
+              autoplayDelay={3500}
+              pauseOnHover
               expandRatio={0.52}
               trigger="hover"
               accentColor="#f7c616"
@@ -77,8 +106,8 @@ export default function ProgramPage() {
               textColor="#f7c616"
               grayscale
               showLabels
-              duration={0.6}
-              ease="power3.out"
+              duration={0.75}
+              ease="power2.inOut"
               parallax={0.5}
               tilt={8}
               stagger={0.06}
@@ -88,9 +117,21 @@ export default function ProgramPage() {
               orientation="horizontal"
             />
           </section>
+
+          {/* Section Content */}
+          <section
+            id="isi-konten"
+            aria-label="Konten Program"
+            className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6"
+          >
+            {/* Content will be added here */}
+          </section>
         </main>
 
-        <Footer />
+        {/* Section Footer */}
+        <footer className="relative z-10 mt-auto">
+          <Footer />
+        </footer>
       </div>
     </>
   );
