@@ -36,15 +36,6 @@ const items = [
   },
 ];
 
-const SedekahPage: React.FC = () => {
-  const articleData = {
-    title: 'Pengertian Sedekah, Hukum, Keutamaan, dan Praktik di Era Digital',
-    author: 'Lazizmu Peduli',
-    date: '17 Des 2026',
-    views: '23,849 views',
-    imageUrl: '/images/sedekah-hero.jpg',
-  };
-}
 const AUTOPLAY_DELAY_MS = 3500;
 
 export default function ProgramPage() {
