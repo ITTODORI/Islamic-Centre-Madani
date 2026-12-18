@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import CardNav from './components/CardNav';
 import AccordionGallery from './components/AccordionGallery';
+import ArticleItem from './components/ArticleItem';
 import Footer from './components/Footer';
 import { withBasePath } from '../lib/site-path';
 
@@ -35,6 +36,15 @@ const items = [
   },
 ];
 
+const SedekahPage: React.FC = () => {
+  const articleData = {
+    title: 'Pengertian Sedekah, Hukum, Keutamaan, dan Praktik di Era Digital',
+    author: 'Lazizmu Peduli',
+    date: '17 Des 2026',
+    views: '23,849 views',
+    imageUrl: '/images/sedekah-hero.jpg',
+  };
+}
 const AUTOPLAY_DELAY_MS = 3500;
 
 export default function ProgramPage() {
