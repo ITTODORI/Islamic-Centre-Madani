@@ -1,4 +1,4 @@
-import type { AgentCardItem, ChartPoint, KpiMetric, NavId, PeriodRange, RecentRunItem } from './types';
+import type { AgentCardItem, ChartPoint, MetricItem, NavId, PeriodRange, RecentRunItem } from './types';
 
 export const NAV_ITEMS: { id: NavId; label: string; shortcut?: string }[] = [
   { id: 'search', label: 'Search', shortcut: '/' },
@@ -15,7 +15,7 @@ export const NAV_ITEMS: { id: NavId; label: string; shortcut?: string }[] = [
 
 export const FOLDERS = ['Research agents', 'Content workflows', 'Data pipelines'];
 
-export const KPI_METRICS: KpiMetric[] = [
+export const METRICS: MetricItem[] = [
   { id: 'agents', label: 'Active agents', value: '24', iconType: 'doc' },
   { id: 'tasks', label: 'Tasks completed', value: '18.4K', iconType: 'check' },
   { id: 'workflows', label: 'Saved workflows', value: '312', iconType: 'stack' },
