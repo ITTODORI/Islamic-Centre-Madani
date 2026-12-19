@@ -7,7 +7,7 @@ export type NavId =
   | 'agents'
   | 'workflows'
   | 'models'
-  | 'integrations'
+  | 'Article'
   | 'settings';
 
 export type PeriodRange = 'Jan – Jun' | 'Jul – Dec';
