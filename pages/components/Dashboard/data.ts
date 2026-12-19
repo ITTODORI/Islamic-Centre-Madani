@@ -9,7 +9,7 @@ export const NAV_ITEMS: { id: NavId; label: string; shortcut?: string }[] = [
   { id: 'agents', label: 'Agents' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'models', label: 'Models' },
-  { id: 'integrations', label: 'Integrations' },
+  { id: 'Article', label: 'Article' },
   { id: 'settings', label: 'Settings' },
 ];
 
