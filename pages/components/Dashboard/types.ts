@@ -12,12 +12,13 @@ export type NavId =
 
 export type PeriodRange = 'Jan – Jun' | 'Jul – Dec';
 export type RunStatus = 'Done' | 'Review' | 'Running';
+export type MetricIconType = 'doc' | 'check' | 'stack' | 'badge';
 
-export interface KpiMetric {
+export interface MetricItem {
   id: string;
   label: string;
   value: string;
-  iconType: 'doc' | 'check' | 'stack' | 'badge';
+  iconType: MetricIconType;
 }
 
 export interface ChartPoint {
