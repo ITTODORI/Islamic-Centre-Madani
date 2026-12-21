@@ -25,6 +25,57 @@ const emptyForm: ArticleFormState = {
   content: '',
 };
 
+const EyeIcon: React.FC = () => (
+  <svg
+    className="h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+const PencilIcon: React.FC = () => (
+  <svg
+    className="h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+  </svg>
+);
+
+const TrashIcon: React.FC = () => (
+  <svg
+    className="h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 6h18" />
+    <path d="M8 6V4h8v2" />
+    <path d="M19 6l-1 14H6L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+  </svg>
+);
+
 const ArticlePage: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
@@ -193,7 +244,7 @@ const ArticlePage: React.FC = () => {
 
       {viewMode === 'list' ? (
         <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
-          <div className="grid min-w-[660px] grid-cols-[1fr_190px_160px_150px] items-center border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
+          <div className="grid min-w-[660px] grid-cols-[1fr_190px_160px_130px] items-center border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
             <span>NAME</span>
             <span>AUTHOR</span>
             <span>RELEASE DATE</span>
@@ -209,7 +260,7 @@ const ArticlePage: React.FC = () => {
               {filteredArticles.map((article) => (
                 <div
                   key={article.id}
-                  className="grid min-w-[660px] grid-cols-[1fr_190px_160px_150px] items-center px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
+                  className="grid min-w-[660px] grid-cols-[1fr_190px_160px_130px] items-center px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
                 >
                   <div className="flex items-center gap-3 pr-4">
                     <span className="h-3 w-3 shrink-0 rounded-full border border-dashed border-[#9ca3af]" />
@@ -237,27 +288,33 @@ const ArticlePage: React.FC = () => {
                     {article.releaseDate}
                   </span>
 
-                  <div className="flex items-center justify-end gap-3 text-[12px]">
+                  <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setSelectedArticle(article)}
-                      className="font-medium text-[#111827] hover:underline"
+                      aria-label={`Baca ${article.title}`}
+                      title="Baca"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#374151] transition hover:bg-[#e5e7eb]/70 hover:text-[#111827]"
                     >
-                      Baca
+                      <EyeIcon />
                     </button>
                     <button
                       type="button"
                       onClick={() => openEditModal(article)}
-                      className="font-medium text-[#2563eb] hover:underline"
+                      aria-label={`Edit ${article.title}`}
+                      title="Edit"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#2563eb] transition hover:bg-[#dbeafe]/60"
                     >
-                      Edit
+                      <PencilIcon />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(article.id)}
-                      className="font-medium text-[#dc2626] hover:underline"
+                      aria-label={`Hapus ${article.title}`}
+                      title="Hapus"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#dc2626] transition hover:bg-[#fee2e2]/70"
                     >
-                      Hapus
+                      <TrashIcon />
                     </button>
                   </div>
                 </div>
@@ -309,29 +366,35 @@ const ArticlePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#f3f4f6] bg-[#f9fafb] px-4 py-2.5 text-[12px]">
+              <div className="flex items-center justify-between border-t border-[#f3f4f6] bg-[#f9fafb] px-4 py-2">
                 <button
                   type="button"
                   onClick={() => setSelectedArticle(article)}
-                  className="font-medium text-[#111827] hover:underline"
+                  aria-label={`Baca ${article.title}`}
+                  title="Baca"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#374151] transition hover:bg-[#e5e7eb]/70 hover:text-[#111827]"
                 >
-                  Baca
+                  <EyeIcon />
                 </button>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => openEditModal(article)}
-                    className="font-medium text-[#2563eb] hover:underline"
+                    aria-label={`Edit ${article.title}`}
+                    title="Edit"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#2563eb] transition hover:bg-[#dbeafe]/60"
                   >
-                    Edit
+                    <PencilIcon />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(article.id)}
-                    className="font-medium text-[#dc2626] hover:underline"
+                    aria-label={`Hapus ${article.title}`}
+                    title="Hapus"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#dc2626] transition hover:bg-[#fee2e2]/70"
                   >
-                    Hapus
+                    <TrashIcon />
                   </button>
                 </div>
               </div>
@@ -506,7 +569,7 @@ const ArticlePage: React.FC = () => {
                   <span className="font-medium text-[#374151]">
                     {selectedArticle.author}
                   </span>{' '}
-                  • {selectedArticle.releaseDate}
+                  - {selectedArticle.releaseDate}
                 </p>
               </div>
               <button
