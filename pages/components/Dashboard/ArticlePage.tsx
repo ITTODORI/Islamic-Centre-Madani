@@ -242,7 +242,7 @@ const ArticlePage: React.FC = () => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex h-8 items-center justify-center rounded-lg bg-[#111827] px-3.5 text-[12px] font-medium text-white transition hover:bg-[#1f2937]"
+            className="inline-flex h-8 items-center justify-center rounded-lg bg-[#18181b] px-3.5 text-[12px] font-medium text-white transition hover:bg-[#27272a]"
           >
             + New Article
           </button>
@@ -282,16 +282,12 @@ const ArticlePage: React.FC = () => {
                 >
                   <div className="flex items-center gap-3 pr-4">
                     <span className="h-3 w-3 shrink-0 rounded-full border border-dashed border-[#9ca3af]" />
-                    {article.imageUrl ? (
+                    {article.imageUrl && (
                       <img
                         src={article.imageUrl}
                         alt={article.title}
                         className="h-9 w-12 shrink-0 rounded-md border border-[#e5e7eb] object-cover"
                       />
-                    ) : (
-                      <div className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md border border-[#e5e7eb] bg-[#f3f4f6] text-[10px] font-medium text-[#9ca3af]">
-                        IMG
-                      </div>
                     )}
                     <span className="truncate font-semibold text-[#111827]">
                       {article.title}
@@ -356,16 +352,12 @@ const ArticlePage: React.FC = () => {
               className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#e5e7eb] bg-white"
             >
               <div>
-                {article.imageUrl ? (
+                {article.imageUrl && (
                   <img
                     src={article.imageUrl}
                     alt={article.title}
                     className="h-44 w-full object-cover"
                   />
-                ) : (
-                  <div className="flex h-44 w-full items-center justify-center bg-[#f3f4f6] text-[12px] text-[#9ca3af]">
-                    IMG
-                  </div>
                 )}
 
                 <div className="p-4">
@@ -421,141 +413,144 @@ const ArticlePage: React.FC = () => {
         </div>
       )}
 
-      {/* CRUD Article */}
+      {/* CRUD Article - Style Selaras Kolom Pencarian */}
       {isFormModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="article-form-modal-title"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#eceef2] bg-white p-5 shadow-lg">
+            <div className="flex items-center justify-between border-b border-[#eceef2] pb-3.5">
               <h2
                 id="article-form-modal-title"
-                className="text-[18px] font-semibold text-[#111827]"
+                className="text-[15px] font-semibold text-[#111827]"
               >
                 {editingId ? 'Edit Artikel' : 'Tambah Artikel'}
               </h2>
               <button
                 type="button"
                 onClick={closeFormModal}
-                className="rounded-md px-2 py-1 text-[14px] text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+                aria-label="Tutup form"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[12px] text-[#6b7280] transition hover:bg-[#f9fafb] hover:text-[#111827]"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-[13px] font-medium text-[#374151]">
-                  Judul <span className="text-[#dc2626]">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.title}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, title: e.target.value }))
-                  }
-                  placeholder="Masukkan judul artikel"
-                  className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+              <div className="rounded-xl border border-[#eceef2] bg-[#fcfcfd] p-3.5 space-y-3.5">
                 <div>
-                  <label className="block text-[13px] font-medium text-[#374151]">
-                    Author <span className="text-[#dc2626]">*</span>
+                  <label className="block text-[12px] font-medium text-[#374151]">
+                    Judul <span className="text-[#dc2626]">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    value={formData.author}
+                    value={formData.title}
                     onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, author: e.target.value }))
+                      setFormData((prev) => ({ ...prev, title: e.target.value }))
                     }
-                    placeholder="Nama penulis"
-                    className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
+                    placeholder="Masukkan judul artikel"
+                    className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-white px-3 text-[12px] text-[#111827] placeholder-[#9ca3af] outline-none transition focus:border-[#9ca3af]"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-[12px] font-medium text-[#374151]">
+                      Author <span className="text-[#dc2626]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.author}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, author: e.target.value }))
+                      }
+                      placeholder="Nama penulis"
+                      className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-white px-3 text-[12px] text-[#111827] placeholder-[#9ca3af] outline-none transition focus:border-[#9ca3af]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-medium text-[#374151]">
+                      Date Rilis <span className="text-[#dc2626]">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={formData.releaseDate}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          releaseDate: e.target.value,
+                        }))
+                      }
+                      className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-white px-3 text-[12px] text-[#111827] outline-none transition focus:border-[#9ca3af]"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-[#374151]">
-                    Date Rilis <span className="text-[#dc2626]">*</span>
+                  <label className="block text-[12px] font-medium text-[#374151]">
+                    Upload Image
                   </label>
                   <input
-                    type="date"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="mt-1.5 block w-full rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-1.5 text-[12px] text-[#4b5563] outline-none file:mr-2.5 file:rounded-md file:border file:border-[#e5e7eb] file:bg-[#fcfcfd] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-[#111827] hover:file:bg-[#f3f4f6]"
+                  />
+                  {formData.imageUrl && (
+                    <div className="mt-2.5">
+                      <img
+                        src={formData.imageUrl}
+                        alt="Preview"
+                        className="h-36 w-full rounded-xl border border-[#e5e7eb] object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({ ...prev, imageUrl: '' }))
+                        }
+                        className="mt-1.5 text-[12px] font-medium text-[#dc2626] hover:underline"
+                      >
+                        Hapus gambar
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-[#374151]">
+                    Isi Artikel <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <textarea
+                    rows={5}
                     required
-                    value={formData.releaseDate}
+                    value={formData.content}
                     onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        releaseDate: e.target.value,
-                      }))
+                      setFormData((prev) => ({ ...prev, content: e.target.value }))
                     }
-                    className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
+                    placeholder="Tulis isi artikel di sini..."
+                    className="mt-1.5 w-full rounded-lg border border-[#e5e7eb] bg-white p-3 text-[12px] leading-relaxed text-[#111827] placeholder-[#9ca3af] outline-none transition focus:border-[#9ca3af]"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[13px] font-medium text-[#374151]">
-                  Upload Image
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="mt-1 block w-full text-[12px] text-[#4b5563] file:mr-3 file:rounded-lg file:border-0 file:bg-[#f3f4f6] file:px-3 file:py-2 file:text-[12px] file:font-medium file:text-[#111827] hover:file:bg-[#e5e7eb]"
-                />
-                {formData.imageUrl && (
-                  <div className="mt-2.5">
-                    <img
-                      src={formData.imageUrl}
-                      alt="Preview"
-                      className="h-36 w-full rounded-lg border border-[#e5e7eb] object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({ ...prev, imageUrl: '' }))
-                      }
-                      className="mt-1.5 text-[12px] text-[#dc2626] hover:underline"
-                    >
-                      Hapus gambar
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-[13px] font-medium text-[#374151]">
-                  Isi Artikel <span className="text-[#dc2626]">*</span>
-                </label>
-                <textarea
-                  rows={5}
-                  required
-                  value={formData.content}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, content: e.target.value }))
-                  }
-                  placeholder="Tulis isi artikel di sini..."
-                  className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 border-t border-[#e5e7eb] pt-4">
+              <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={closeFormModal}
-                  className="rounded-lg border border-[#d1d5db] px-4 py-2 text-[13px] font-medium text-[#374151] hover:bg-[#f9fafb]"
+                  className="inline-flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white px-3.5 text-[12px] font-medium text-[#374151] transition hover:bg-[#f3f4f6]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#111827] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1f2937]"
+                  className="inline-flex h-8 items-center justify-center rounded-lg bg-[#18181b] px-4 text-[12px] font-medium text-white transition hover:bg-[#27272a]"
                 >
                   {editingId ? 'Simpan Perubahan' : 'Simpan Artikel'}
                 </button>
@@ -568,17 +563,17 @@ const ArticlePage: React.FC = () => {
       {/* Pop-up Article */}
       {selectedArticle && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="detail-article-title"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#e5e7eb] pb-3">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#eceef2] bg-white p-6 shadow-lg">
+            <div className="flex items-start justify-between gap-4 border-b border-[#eceef2] pb-3.5">
               <div>
                 <h2
                   id="detail-article-title"
-                  className="text-[20px] font-semibold text-[#111827]"
+                  className="text-[18px] font-semibold text-[#111827]"
                 >
                   {selectedArticle.title}
                 </h2>
@@ -593,7 +588,8 @@ const ArticlePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="rounded-md px-2 py-1 text-[14px] text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+                aria-label="Tutup detail artikel"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[12px] text-[#6b7280] transition hover:bg-[#f9fafb] hover:text-[#111827]"
               >
                 ✕
               </button>
@@ -603,15 +599,15 @@ const ArticlePage: React.FC = () => {
               <img
                 src={selectedArticle.imageUrl}
                 alt={selectedArticle.title}
-                className="mt-4 max-h-72 w-full rounded-lg object-cover"
+                className="mt-4 max-h-72 w-full rounded-xl border border-[#e5e7eb] object-cover"
               />
             )}
 
-            <div className="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-[#374151]">
+            <div className="mt-4 rounded-xl border border-[#eceef2] bg-[#fcfcfd] p-4 whitespace-pre-line text-[13px] leading-relaxed text-[#374151]">
               {selectedArticle.content}
             </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-[#e5e7eb] pt-4">
+            <div className="mt-5 flex items-center justify-between pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -619,14 +615,14 @@ const ArticlePage: React.FC = () => {
                   setSelectedArticle(null);
                   openEditModal(target);
                 }}
-                className="rounded-lg border border-[#d1d5db] px-4 py-2 text-[13px] font-medium text-[#2563eb] hover:bg-[#f9fafb]"
+                className="inline-flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white px-3.5 text-[12px] font-medium text-[#374151] transition hover:bg-[#f3f4f6]"
               >
                 Edit Artikel
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="rounded-lg bg-[#111827] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1f2937]"
+                className="inline-flex h-8 items-center justify-center rounded-lg bg-[#18181b] px-4 text-[12px] font-medium text-white transition hover:bg-[#27272a]"
               >
                 Tutup
               </button>
