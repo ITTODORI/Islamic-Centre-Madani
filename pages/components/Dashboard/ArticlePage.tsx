@@ -4,7 +4,7 @@ interface Article {
   id: string;
   title: string;
   author: string;
-  releaseDate: string;
+  releaseDate: string; // format ISO local: YYYY-MM-DDTHH:mm
   imageUrl: string;
   content: string;
 }
@@ -25,6 +25,47 @@ const emptyForm: ArticleFormState = {
   content: '',
 };
 
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const formatLocalDateTime = (date: Date): string =>
+  `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+
+const getCurrentDateTimeLocal = (): string => formatLocalDateTime(new Date());
+
+const getTomorrowMorningDateTimeLocal = (): string => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}T08:00`;
+};
+
+const splitDateTime = (value: string): { date: string; time: string } => {
+  const [date = '', timeRaw = ''] = value.split('T');
+  return {
+    date,
+    time: timeRaw ? timeRaw.slice(0, 5) : '08:00',
+  };
+};
+
+const joinDateTime = (date: string, time: string): string => {
+  if (!date) return '';
+  return `${date}T${time || '00:00'}`;
+};
+
+const formatReleaseDateTime = (value: string): string => {
+  if (!value) return '-';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+
+  return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}`;
+};
+
+const isScheduledFuture = (value: string): boolean => {
+  if (!value) return false;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return false;
+  return parsed.getTime() > Date.now();
+};
+
 const SearchIcon: React.FC = () => (
   <svg
     className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9ca3af]"
@@ -36,6 +77,38 @@ const SearchIcon: React.FC = () => (
   >
     <circle cx="11" cy="11" r="7" />
     <path d="M21 21l-4.35-4.35" />
+  </svg>
+);
+
+const CalendarIcon: React.FC = () => (
+  <svg
+    className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#9ca3af]"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </svg>
+);
+
+const ClockIcon: React.FC = () => (
+  <svg
+    className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#9ca3af]"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
   </svg>
 );
 
@@ -95,7 +168,7 @@ const ArticlePage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Pop-up Create / Edit (sama untuk New Article & Edit Article)
+  // Pop-up Create / Edit Article
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<ArticleFormState>(emptyForm);
@@ -117,7 +190,7 @@ const ArticlePage: React.FC = () => {
     setEditingId(null);
     setFormData({
       ...emptyForm,
-      releaseDate: new Date().toISOString().split('T')[0],
+      releaseDate: getCurrentDateTimeLocal(),
     });
     setIsFormModalOpen(true);
   };
@@ -185,6 +258,12 @@ const ArticlePage: React.FC = () => {
       setSelectedArticle(null);
     }
   };
+
+  const { date: releaseDatePart, time: releaseTimePart } = splitDateTime(
+    formData.releaseDate
+  );
+  const nowLocal = getCurrentDateTimeLocal();
+  const tomorrowMorningLocal = getTomorrowMorningDateTimeLocal();
 
   return (
     <section
@@ -262,10 +341,10 @@ const ArticlePage: React.FC = () => {
 
       {viewMode === 'list' ? (
         <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
-          <div className="grid min-w-[660px] grid-cols-[1fr_190px_160px_130px] items-center border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
+          <div className="grid min-w-[740px] grid-cols-[1fr_170px_195px_130px] items-center border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
             <span>NAME</span>
             <span>AUTHOR</span>
-            <span>RELEASE DATE</span>
+            <span>RELEASE TIME</span>
             <span className="text-right">ACTIONS</span>
           </div>
 
@@ -275,43 +354,146 @@ const ArticlePage: React.FC = () => {
             </div>
           ) : (
             <div className="divide-y divide-[#f3f4f6]">
-              {filteredArticles.map((article) => (
-                <div
-                  key={article.id}
-                  className="grid min-w-[660px] grid-cols-[1fr_190px_160px_130px] items-center px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
-                >
-                  <div className="flex items-center gap-3 pr-4">
-                    <span className="h-3 w-3 shrink-0 rounded-full border border-dashed border-[#9ca3af]" />
-                    {article.imageUrl && (
-                      <img
-                        src={article.imageUrl}
-                        alt={article.title}
-                        className="h-9 w-12 shrink-0 rounded-md border border-[#e5e7eb] object-cover"
-                      />
-                    )}
-                    <span className="truncate font-semibold text-[#111827]">
-                      {article.title}
+              {filteredArticles.map((article) => {
+                const scheduled = isScheduledFuture(article.releaseDate);
+                return (
+                  <div
+                    key={article.id}
+                    className="grid min-w-[740px] grid-cols-[1fr_170px_195px_130px] items-center px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
+                  >
+                    <div className="flex items-center gap-3 pr-4">
+                      <span className="h-3 w-3 shrink-0 rounded-full border border-dashed border-[#9ca3af]" />
+                      {article.imageUrl && (
+                        <img
+                          src={article.imageUrl}
+                          alt={article.title}
+                          className="h-9 w-12 shrink-0 rounded-md border border-[#e5e7eb] object-cover"
+                        />
+                      )}
+                      <span className="truncate font-semibold text-[#111827]">
+                        {article.title}
+                      </span>
+                    </div>
+
+                    <span className="truncate text-[#4b5563]">
+                      {article.author}
                     </span>
+
+                    <div className="flex flex-col text-[12px]">
+                      <span className="text-[#374151] tabular-nums">
+                        {formatReleaseDateTime(article.releaseDate)}
+                      </span>
+                      <span
+                        className={`text-[11px] font-medium ${
+                          scheduled ? 'text-[#d97706]' : 'text-[#059669]'
+                        }`}
+                      >
+                        {scheduled ? 'Scheduled' : 'Published'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedArticle(article)}
+                        aria-label={`Baca ${article.title}`}
+                        title="Baca"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#374151] transition hover:bg-[#e5e7eb]/70 hover:text-[#111827]"
+                      >
+                        <EyeIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(article)}
+                        aria-label={`Edit ${article.title}`}
+                        title="Edit"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#2563eb] transition hover:bg-[#dbeafe]/60"
+                      >
+                        <PencilIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(article.id)}
+                        aria-label={`Hapus ${article.title}`}
+                        title="Hapus"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#dc2626] transition hover:bg-[#fee2e2]/70"
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  <span className="truncate text-[#4b5563]">
-                    {article.author}
-                  </span>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex w-full items-center gap-1.5 border-t border-[#e5e7eb] bg-white px-5 py-3 text-[12px] text-[#6b7280] transition hover:bg-[#f9fafb] hover:text-[#111827]"
+          >
+            + Add Article
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredArticles.map((article) => {
+            const scheduled = isScheduledFuture(article.releaseDate);
+            return (
+              <article
+                key={article.id}
+                className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#e5e7eb] bg-white"
+              >
+                <div>
+                  {article.imageUrl && (
+                    <img
+                      src={article.imageUrl}
+                      alt={article.title}
+                      className="h-44 w-full object-cover"
+                    />
+                  )}
 
-                  <span className="text-[#6b7280]">
-                    {article.releaseDate}
-                  </span>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2 text-[12px] text-[#6b7280]">
+                      <span className="truncate">{article.author}</span>
+                      <span className="shrink-0 tabular-nums">
+                        {formatReleaseDateTime(article.releaseDate)}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedArticle(article)}
-                      aria-label={`Baca ${article.title}`}
-                      title="Baca"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#374151] transition hover:bg-[#e5e7eb]/70 hover:text-[#111827]"
-                    >
-                      <EyeIcon />
-                    </button>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <h2 className="line-clamp-1 text-[16px] font-semibold text-[#111827]">
+                        {article.title}
+                      </h2>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                          scheduled
+                            ? 'bg-[#fef3c7] text-[#b45309]'
+                            : 'bg-[#d1fae5] text-[#047857]'
+                        }`}
+                      >
+                        {scheduled ? 'Scheduled' : 'Published'}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-[#4b5563]">
+                      {article.content}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[#f3f4f6] bg-[#f9fafb] px-4 py-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArticle(article)}
+                    aria-label={`Baca ${article.title}`}
+                    title="Baca"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#374151] transition hover:bg-[#e5e7eb]/70 hover:text-[#111827]"
+                  >
+                    <EyeIcon />
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openEditModal(article)}
@@ -332,88 +514,13 @@ const ArticlePage: React.FC = () => {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="flex w-full items-center gap-1.5 border-t border-[#e5e7eb] bg-white px-5 py-3 text-[12px] text-[#6b7280] transition hover:bg-[#f9fafb] hover:text-[#111827]"
-          >
-            + Add Article
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredArticles.map((article) => (
-            <article
-              key={article.id}
-              className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#e5e7eb] bg-white"
-            >
-              <div>
-                {article.imageUrl && (
-                  <img
-                    src={article.imageUrl}
-                    alt={article.title}
-                    className="h-44 w-full object-cover"
-                  />
-                )}
-
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#6b7280]">
-                    <span>{article.author}</span>
-                    <span>{article.releaseDate}</span>
-                  </div>
-
-                  <h2 className="mt-1.5 line-clamp-1 text-[16px] font-semibold text-[#111827]">
-                    {article.title}
-                  </h2>
-
-                  <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-[#4b5563]">
-                    {article.content}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between border-t border-[#f3f4f6] bg-[#f9fafb] px-4 py-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedArticle(article)}
-                  aria-label={`Baca ${article.title}`}
-                  title="Baca"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#374151] transition hover:bg-[#e5e7eb]/70 hover:text-[#111827]"
-                >
-                  <EyeIcon />
-                </button>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(article)}
-                    aria-label={`Edit ${article.title}`}
-                    title="Edit"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#2563eb] transition hover:bg-[#dbeafe]/60"
-                  >
-                    <PencilIcon />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(article.id)}
-                    aria-label={`Hapus ${article.title}`}
-                    title="Hapus"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#dc2626] transition hover:bg-[#fee2e2]/70"
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 
-      {/* CRUD Article - Style Selaras Kolom Pencarian */}
+      {/* CRUD Article */}
       {isFormModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
@@ -440,7 +547,7 @@ const ArticlePage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-              <div className="rounded-xl border border-[#eceef2] bg-[#fcfcfd] p-3.5 space-y-3.5">
+              <div className="space-y-3.5 rounded-xl border border-[#eceef2] bg-[#fcfcfd] p-3.5">
                 <div>
                   <label className="block text-[12px] font-medium text-[#374151]">
                     Judul <span className="text-[#dc2626]">*</span>
@@ -457,39 +564,106 @@ const ArticlePage: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
+                <div>
+                  <label className="block text-[12px] font-medium text-[#374151]">
+                    Author <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.author}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, author: e.target.value }))
+                    }
+                    placeholder="Nama penulis"
+                    className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-white px-3 text-[12px] text-[#111827] placeholder-[#9ca3af] outline-none transition focus:border-[#9ca3af]"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="block text-[12px] font-medium text-[#374151]">
-                      Author <span className="text-[#dc2626]">*</span>
+                      Jadwal Rilis <span className="text-[#dc2626]">*</span>
                     </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.author}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, author: e.target.value }))
-                      }
-                      placeholder="Nama penulis"
-                      className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-white px-3 text-[12px] text-[#111827] placeholder-[#9ca3af] outline-none transition focus:border-[#9ca3af]"
-                    />
+                    <div className="inline-flex items-center gap-1 rounded-lg border border-[#e5e7eb] bg-white p-0.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            releaseDate: nowLocal,
+                          }))
+                        }
+                        className={`rounded-md px-2 py-0.5 font-medium transition ${
+                          formData.releaseDate === nowLocal
+                            ? 'bg-[#18181b] text-white'
+                            : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#111827]'
+                        }`}
+                      >
+                        Sekarang
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            releaseDate: tomorrowMorningLocal,
+                          }))
+                        }
+                        className={`rounded-md px-2 py-0.5 font-medium transition ${
+                          formData.releaseDate === tomorrowMorningLocal
+                            ? 'bg-[#18181b] text-white'
+                            : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#111827]'
+                        }`}
+                      >
+                        Besok 08:00
+                      </button>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[12px] font-medium text-[#374151]">
-                      Date Rilis <span className="text-[#dc2626]">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.releaseDate}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          releaseDate: e.target.value,
-                        }))
-                      }
-                      className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-white px-3 text-[12px] text-[#111827] outline-none transition focus:border-[#9ca3af]"
-                    />
+                  <div className="mt-1.5 rounded-xl border border-[#eceef2] bg-white p-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_132px]">
+                      <div className="flex h-8 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#fcfcfd] px-2.5 transition focus-within:border-[#9ca3af] focus-within:bg-white">
+                        <CalendarIcon />
+                        <input
+                          type="date"
+                          required
+                          aria-label="Tanggal rilis"
+                          value={releaseDatePart}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              releaseDate: joinDateTime(
+                                e.target.value,
+                                splitDateTime(prev.releaseDate).time
+                              ),
+                            }))
+                          }
+                          className="h-full w-full bg-transparent text-[12px] text-[#111827] tabular-nums outline-none"
+                        />
+                      </div>
+
+                      <div className="flex h-8 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#fcfcfd] px-2.5 transition focus-within:border-[#9ca3af] focus-within:bg-white">
+                        <ClockIcon />
+                        <input
+                          type="time"
+                          required
+                          aria-label="Jam rilis"
+                          value={releaseTimePart}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              releaseDate: joinDateTime(
+                                splitDateTime(prev.releaseDate).date ||
+                                  nowLocal.split('T')[0],
+                                e.target.value
+                              ),
+                            }))
+                          }
+                          className="h-full w-full bg-transparent text-[12px] text-[#111827] tabular-nums outline-none"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -582,7 +756,7 @@ const ArticlePage: React.FC = () => {
                   <span className="font-medium text-[#374151]">
                     {selectedArticle.author}
                   </span>{' '}
-                  - {selectedArticle.releaseDate}
+                  - {formatReleaseDateTime(selectedArticle.releaseDate)}
                 </p>
               </div>
               <button
