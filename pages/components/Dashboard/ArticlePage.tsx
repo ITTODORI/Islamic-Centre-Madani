@@ -25,6 +25,20 @@ const emptyForm: ArticleFormState = {
   content: '',
 };
 
+const SearchIcon: React.FC = () => (
+  <svg
+    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9ca3af]"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="M21 21l-4.35-4.35" />
+  </svg>
+);
+
 const EyeIcon: React.FC = () => (
   <svg
     className="h-4 w-4"
@@ -213,18 +227,22 @@ const ArticlePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari judul atau author..."
-            className="w-48 rounded-lg border border-[#d1d5db] bg-white px-3.5 py-2 text-[13px] text-[#111827] placeholder-[#9ca3af] focus:border-[#111827] focus:outline-none sm:w-60"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 sm:w-56 sm:flex-initial">
+            <SearchIcon />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari judul atau author..."
+              className="h-8 w-full rounded-lg border border-[#e5e7eb] bg-white pl-8 pr-3 text-[12px] text-[#111827] placeholder-[#9ca3af] outline-none focus:border-[#9ca3af]"
+            />
+          </div>
+
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center rounded-lg bg-[#111827] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#1f2937]"
+            className="inline-flex h-8 items-center justify-center rounded-lg bg-[#111827] px-3.5 text-[12px] font-medium text-white transition hover:bg-[#1f2937]"
           >
             + New Article
           </button>
