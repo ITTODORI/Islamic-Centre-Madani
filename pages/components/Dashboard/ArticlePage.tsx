@@ -1,0 +1,560 @@
+import React, { useMemo, useState } from 'react';
+
+interface Article {
+  id: string;
+  title: string;
+  author: string;
+  releaseDate: string;
+  imageUrl: string;
+  content: string;
+}
+
+interface ArticleFormState {
+  title: string;
+  author: string;
+  releaseDate: string;
+  imageUrl: string;
+  content: string;
+}
+
+const emptyForm: ArticleFormState = {
+  title: '',
+  author: '',
+  releaseDate: '',
+  imageUrl: '',
+  content: '',
+};
+
+const ArticlePage: React.FC = () => {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Pop-up Create / Edit (sama untuk New Article & Edit Article)
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<ArticleFormState>(emptyForm);
+
+  // Pop-up Baca Detail
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+
+  const filteredArticles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return articles;
+    return articles.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.author.toLowerCase().includes(q)
+    );
+  }, [articles, searchQuery]);
+
+  const openCreateModal = () => {
+    setEditingId(null);
+    setFormData({
+      ...emptyForm,
+      releaseDate: new Date().toISOString().split('T')[0],
+    });
+    setIsFormModalOpen(true);
+  };
+
+  const openEditModal = (article: Article) => {
+    setEditingId(article.id);
+    setFormData({
+      title: article.title,
+      author: article.author,
+      releaseDate: article.releaseDate,
+      imageUrl: article.imageUrl,
+      content: article.content,
+    });
+    setIsFormModalOpen(true);
+  };
+
+  const closeFormModal = () => {
+    setIsFormModalOpen(false);
+    setEditingId(null);
+    setFormData(emptyForm);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        setFormData((prev) => ({ ...prev, imageUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title.trim() || !formData.author.trim() || !formData.releaseDate) {
+      return;
+    }
+
+    if (editingId) {
+      setArticles((prev) =>
+        prev.map((item) =>
+          item.id === editingId ? { ...formData, id: editingId } : item
+        )
+      );
+      if (selectedArticle?.id === editingId) {
+        setSelectedArticle({ ...formData, id: editingId });
+      }
+    } else {
+      const newArticle: Article = {
+        ...formData,
+        id: crypto.randomUUID(),
+      };
+      setArticles((prev) => [newArticle, ...prev]);
+    }
+
+    closeFormModal();
+  };
+
+  const handleDelete = (id: string) => {
+    setArticles((prev) => prev.filter((item) => item.id !== id));
+    if (selectedArticle?.id === id) {
+      setSelectedArticle(null);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="article-page-title"
+      className="space-y-5 bg-white text-[#111827]"
+    >
+      {/* Header + Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e7eb] pb-5">
+        <div className="flex items-center gap-3">
+          <h1
+            id="article-page-title"
+            className="text-[28px] font-bold tracking-[-0.025em] text-[#111827]"
+          >
+            Article
+          </h1>
+
+          <div className="inline-flex rounded-lg border border-[#e5e7eb] bg-[#f9fafb] p-0.5 text-[12px]">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`rounded-md px-3 py-1 font-medium transition ${
+                viewMode === 'list'
+                  ? 'bg-white text-[#111827] shadow-2xs'
+                  : 'text-[#6b7280] hover:text-[#111827]'
+              }`}
+            >
+              List
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('board')}
+              className={`rounded-md px-3 py-1 font-medium transition ${
+                viewMode === 'board'
+                  ? 'bg-white text-[#111827] shadow-2xs'
+                  : 'text-[#6b7280] hover:text-[#111827]'
+              }`}
+            >
+              Board
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari judul atau author..."
+            className="w-48 rounded-lg border border-[#d1d5db] bg-white px-3.5 py-2 text-[13px] text-[#111827] placeholder-[#9ca3af] focus:border-[#111827] focus:outline-none sm:w-60"
+          />
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center justify-center rounded-lg bg-[#111827] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#1f2937]"
+          >
+            + New Article
+          </button>
+        </div>
+      </div>
+
+      {/* Group Pill */}
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex items-center gap-2 rounded-md border border-[#e5e7eb] bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
+          <span className="h-2.5 w-2.5 rounded-full border border-dashed border-[#9ca3af]" />
+          ARTICLES
+        </span>
+        <span className="text-[13px] font-medium text-[#6b7280]">
+          {filteredArticles.length}
+        </span>
+      </div>
+
+      {viewMode === 'list' ? (
+        <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
+          <div className="grid min-w-[660px] grid-cols-[1fr_190px_160px_150px] items-center border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
+            <span>NAME</span>
+            <span>AUTHOR</span>
+            <span>RELEASE DATE</span>
+            <span className="text-right">ACTIONS</span>
+          </div>
+
+          {filteredArticles.length === 0 ? (
+            <div className="px-5 py-8 text-center text-[13px] text-[#6b7280]">
+              {searchQuery ? 'Artikel tidak ditemukan.' : 'No articles yet.'}
+            </div>
+          ) : (
+            <div className="divide-y divide-[#f3f4f6]">
+              {filteredArticles.map((article) => (
+                <div
+                  key={article.id}
+                  className="grid min-w-[660px] grid-cols-[1fr_190px_160px_150px] items-center px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
+                >
+                  <div className="flex items-center gap-3 pr-4">
+                    <span className="h-3 w-3 shrink-0 rounded-full border border-dashed border-[#9ca3af]" />
+                    {article.imageUrl ? (
+                      <img
+                        src={article.imageUrl}
+                        alt={article.title}
+                        className="h-9 w-12 shrink-0 rounded-md border border-[#e5e7eb] object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md border border-[#e5e7eb] bg-[#f3f4f6] text-[10px] font-medium text-[#9ca3af]">
+                        IMG
+                      </div>
+                    )}
+                    <span className="truncate font-semibold text-[#111827]">
+                      {article.title}
+                    </span>
+                  </div>
+
+                  <span className="truncate text-[#4b5563]">
+                    {article.author}
+                  </span>
+
+                  <span className="text-[#6b7280]">
+                    {article.releaseDate}
+                  </span>
+
+                  <div className="flex items-center justify-end gap-3 text-[12px]">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedArticle(article)}
+                      className="font-medium text-[#111827] hover:underline"
+                    >
+                      Baca
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(article)}
+                      className="font-medium text-[#2563eb] hover:underline"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(article.id)}
+                      className="font-medium text-[#dc2626] hover:underline"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex w-full items-center gap-1.5 border-t border-[#e5e7eb] bg-white px-5 py-3 text-[12px] text-[#6b7280] transition hover:bg-[#f9fafb] hover:text-[#111827]"
+          >
+            + Add Article
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredArticles.map((article) => (
+            <article
+              key={article.id}
+              className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#e5e7eb] bg-white"
+            >
+              <div>
+                {article.imageUrl ? (
+                  <img
+                    src={article.imageUrl}
+                    alt={article.title}
+                    className="h-44 w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-44 w-full items-center justify-center bg-[#f3f4f6] text-[12px] text-[#9ca3af]">
+                    IMG
+                  </div>
+                )}
+
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#6b7280]">
+                    <span>{article.author}</span>
+                    <span>{article.releaseDate}</span>
+                  </div>
+
+                  <h2 className="mt-1.5 line-clamp-1 text-[16px] font-semibold text-[#111827]">
+                    {article.title}
+                  </h2>
+
+                  <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-[#4b5563]">
+                    {article.content}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[#f3f4f6] bg-[#f9fafb] px-4 py-2.5 text-[12px]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedArticle(article)}
+                  className="font-medium text-[#111827] hover:underline"
+                >
+                  Baca
+                </button>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(article)}
+                    className="font-medium text-[#2563eb] hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(article.id)}
+                    className="font-medium text-[#dc2626] hover:underline"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* CRUD Article */}
+      {isFormModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="article-form-modal-title"
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <h2
+                id="article-form-modal-title"
+                className="text-[18px] font-semibold text-[#111827]"
+              >
+                {editingId ? 'Edit Artikel' : 'Tambah Artikel'}
+              </h2>
+              <button
+                type="button"
+                onClick={closeFormModal}
+                className="rounded-md px-2 py-1 text-[14px] text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-[13px] font-medium text-[#374151]">
+                  Judul <span className="text-[#dc2626]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.title}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, title: e.target.value }))
+                  }
+                  placeholder="Masukkan judul artikel"
+                  className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-[13px] font-medium text-[#374151]">
+                    Author <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.author}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, author: e.target.value }))
+                    }
+                    placeholder="Nama penulis"
+                    className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[13px] font-medium text-[#374151]">
+                    Date Rilis <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.releaseDate}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        releaseDate: e.target.value,
+                      }))
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-medium text-[#374151]">
+                  Upload Image
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="mt-1 block w-full text-[12px] text-[#4b5563] file:mr-3 file:rounded-lg file:border-0 file:bg-[#f3f4f6] file:px-3 file:py-2 file:text-[12px] file:font-medium file:text-[#111827] hover:file:bg-[#e5e7eb]"
+                />
+                {formData.imageUrl && (
+                  <div className="mt-2.5">
+                    <img
+                      src={formData.imageUrl}
+                      alt="Preview"
+                      className="h-36 w-full rounded-lg border border-[#e5e7eb] object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, imageUrl: '' }))
+                      }
+                      className="mt-1.5 text-[12px] text-[#dc2626] hover:underline"
+                    >
+                      Hapus gambar
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-medium text-[#374151]">
+                  Isi Artikel <span className="text-[#dc2626]">*</span>
+                </label>
+                <textarea
+                  rows={5}
+                  required
+                  value={formData.content}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, content: e.target.value }))
+                  }
+                  placeholder="Tulis isi artikel di sini..."
+                  className="mt-1 w-full rounded-lg border border-[#d1d5db] px-3 py-2 text-[13px] text-[#111827] focus:border-[#111827] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5e7eb] pt-4">
+                <button
+                  type="button"
+                  onClick={closeFormModal}
+                  className="rounded-lg border border-[#d1d5db] px-4 py-2 text-[13px] font-medium text-[#374151] hover:bg-[#f9fafb]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#111827] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1f2937]"
+                >
+                  {editingId ? 'Simpan Perubahan' : 'Simpan Artikel'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Pop-up Article */}
+      {selectedArticle && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="detail-article-title"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h2
+                  id="detail-article-title"
+                  className="text-[20px] font-semibold text-[#111827]"
+                >
+                  {selectedArticle.title}
+                </h2>
+                <p className="mt-1 text-[12px] text-[#6b7280]">
+                  Oleh{' '}
+                  <span className="font-medium text-[#374151]">
+                    {selectedArticle.author}
+                  </span>{' '}
+                  • {selectedArticle.releaseDate}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedArticle(null)}
+                className="rounded-md px-2 py-1 text-[14px] text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+              >
+                ✕
+              </button>
+            </div>
+
+            {selectedArticle.imageUrl && (
+              <img
+                src={selectedArticle.imageUrl}
+                alt={selectedArticle.title}
+                className="mt-4 max-h-72 w-full rounded-lg object-cover"
+              />
+            )}
+
+            <div className="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-[#374151]">
+              {selectedArticle.content}
+            </div>
+
+            <div className="mt-6 flex items-center justify-between border-t border-[#e5e7eb] pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = selectedArticle;
+                  setSelectedArticle(null);
+                  openEditModal(target);
+                }}
+                className="rounded-lg border border-[#d1d5db] px-4 py-2 text-[13px] font-medium text-[#2563eb] hover:bg-[#f9fafb]"
+              >
+                Edit Artikel
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedArticle(null)}
+                className="rounded-lg bg-[#111827] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1f2937]"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default ArticlePage;
