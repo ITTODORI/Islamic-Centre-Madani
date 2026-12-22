@@ -1,19 +1,16 @@
-import type { AgentCardItem, ChartPoint, MetricItem, NavId, PeriodRange, RecentRunItem } from './types';
+import type { ArticleCardItem, ChartPoint, MetricItem, NavId, PeriodRange, RecentRunItem } from './types';
 
 export const NAV_ITEMS: { id: NavId; label: string; shortcut?: string }[] = [
-  { id: 'search', label: 'Search', shortcut: '/' },
-  { id: 'reports', label: 'Reports' },
-  { id: 'runs', label: 'Runs' },
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'runs', label: 'Runs' },
   { id: 'analytics', label: 'Analytics' },
   { id: 'agents', label: 'Agents' },
   { id: 'workflows', label: 'Workflows' },
-  { id: 'models', label: 'Models' },
-  { id: 'Article', label: 'Article' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'reports', label: 'Reports' },
+  { id: 'Article', label: 'Artikel' },
 ];
 
-export const FOLDERS = ['Research agents', 'Content workflows', 'Data pipelines'];
+export const FOLDERS = ['Social Media', 'Research', 'Product'];
 
 export const METRICS: MetricItem[] = [
   { id: 'agents', label: 'Active agents', value: '24', iconType: 'doc' },
@@ -49,9 +46,29 @@ export const RECENT_RUNS: RecentRunItem[] = [
   { id: '5', workflow: 'SEO audit', agent: 'Researcher', agentRole: 'researcher', status: 'Done', time: '07:30' },
 ];
 
-export const INITIAL_AGENTS: AgentCardItem[] = [
-  { id: 'research-agent', name: 'Research Agent', description: 'Scans sources and writes a sourced brief', runsLabel: '240+', category: 'Research', iconType: 'search' },
-  { id: 'content-writer', name: 'Content Writer', description: 'Drafts posts and emails in your voice', runsLabel: '50+', category: 'Content', iconType: 'edit' },
-  { id: 'data-analyst', name: 'Data Analyst', description: 'Turns raw CSVs into clear reports', runsLabel: '89+', category: 'Analytics', iconType: 'chart' },
-  { id: 'support-agent', name: 'Support Agent', description: 'Triages tickets and drafts replies', runsLabel: '350+', category: 'Support', iconType: 'headset' },
+export const INITIAL_ARTICLES: ArticleCardItem[] = [
+  {
+    id: 'program-sosial',
+    title: 'Menguatkan Kepedulian Melalui Program Sosial',
+    description: 'Kisah dan informasi seputar kepedulian kepada anak yatim dan masyarakat dhuafa.',
+    category: 'Sosial',
+  },
+  {
+    id: 'pendidikan-islam',
+    title: 'Menumbuhkan Generasi Berlandaskan Pendidikan Islam',
+    description: 'Informasi kegiatan pendidikan Islam dan pembinaan generasi Madani.',
+    category: 'Pendidikan',
+  },
+  {
+    id: 'dakwah-kajian',
+    title: 'Menyemarakkan Dakwah dan Kajian di Tengah Umat',
+    description: 'Liputan kajian dan kegiatan dakwah bersama masyarakat.',
+    category: 'Dakwah',
+  },
+  {
+    id: 'pemberdayaan-umat',
+    title: 'Mendorong Kemandirian Melalui Pemberdayaan Umat',
+    description: 'Cerita program dan inisiatif pemberdayaan masyarakat.',
+    category: 'Pemberdayaan',
+  },
 ];
