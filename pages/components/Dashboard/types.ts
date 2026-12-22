@@ -36,11 +36,9 @@ export interface RecentRunItem {
   time: string;
 }
 
-export interface AgentCardItem {
+export interface ArticleCardItem {
   id: string;
-  name: string;
+  title: string;
   description: string;
-  runsLabel: string;
-  category: 'Research' | 'Content' | 'Analytics' | 'Support';
-  iconType: 'search' | 'edit' | 'chart' | 'headset';
+  category: 'Sosial' | 'Pendidikan' | 'Dakwah' | 'Pemberdayaan';
 }
