@@ -43,7 +43,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen w-full bg-[#f3f4f6] text-[#111827] antialiased lg:p-3">
-      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col lg:min-h-[calc(100vh-1.5rem)] lg:flex-row lg:rounded-2xl lg:border lg:border-[#e5e7eb] lg:bg-[#f8f9fa] lg:shadow-xs">
+      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col lg:min-h-[calc(100vh-1.5rem)] lg:flex-row">
         <SideBar
           activeNav={activeNav}
           showUpgrade={showUpgrade}
@@ -54,7 +54,7 @@ const Dashboard: React.FC = () => {
           onCloseMobile={() => setMobileOpen(false)}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col bg-white lg:my-1.5 lg:mr-1.5 lg:rounded-2xl lg:border lg:border-[#e5e7eb]">
+        <div className="flex min-w-0 flex-1 flex-col rounded-none border-0 bg-white shadow-[0_3px_12px_rgba(17,24,39,0.08)] lg:my-1.5 lg:mr-1.5 lg:rounded-2xl lg:border lg:border-[#e5e7eb]">
           <header className="flex items-center justify-between gap-3 border-b border-[#f0f1f3] px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
               <button
@@ -105,6 +105,7 @@ const Dashboard: React.FC = () => {
             <span className="text-[11.5px] text-[#9ca3af]">Last updated 2 min ago</span>
           </header>
 
+          {/* Content */}
           <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6">
             {activeNav === 'Article' ? (
               <ArticlePage />
