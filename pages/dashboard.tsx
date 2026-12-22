@@ -119,7 +119,7 @@ const Dashboard: React.FC = () => {
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition hover:bg-[#f9fafb]"
+                      className="inline-flex h-9 items-center gap-2 px-1.5 text-[13px] font-medium text-[#374151] transition hover:text-[#111827]"
                       onClick={() => {
                         const csv = [
                           ['Workflow', 'Agent', 'Status', 'Time'],
