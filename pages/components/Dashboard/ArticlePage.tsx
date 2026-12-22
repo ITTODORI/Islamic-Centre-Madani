@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 interface Article {
   id: string;
   title: string;
   author: string;
-  releaseDate: string; // format ISO local: YYYY-MM-DDTHH:mm
+  releaseDate: string; // format ISO lokal: YYYY-MM-DDTHH:mm
   imageUrl: string;
   content: string;
 }
@@ -32,28 +32,18 @@ const formatLocalDateTime = (date: Date): string =>
 
 const getCurrentDateTimeLocal = (): string => formatLocalDateTime(new Date());
 
-const getTomorrowMorningDateTimeLocal = (): string => {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}T08:00`;
-};
-
-const splitDateTime = (value: string): { date: string; time: string } => {
-  const [date = '', timeRaw = ''] = value.split('T');
-  return {
-    date,
-    time: timeRaw ? timeRaw.slice(0, 5) : '08:00',
-  };
-};
-
-const joinDateTime = (date: string, time: string): string => {
-  if (!date) return '';
-  return `${date}T${time || '00:00'}`;
+const parseLocalDateTime = (value: string): Date => {
+  if (!value) return new Date();
+  const [datePart, timePart = '08:00'] = value.split('T');
+  const [y, m, d] = datePart.split('-').map(Number);
+  const [hh, mm] = timePart.split(':').map(Number);
+  if (!y || !m || !d) return new Date();
+  return new Date(y, m - 1, d, Number.isNaN(hh) ? 8 : hh, Number.isNaN(mm) ? 0 : mm);
 };
 
 const formatReleaseDateTime = (value: string): string => {
   if (!value) return '-';
-  const parsed = new Date(value);
+  const parsed = parseLocalDateTime(value);
   if (Number.isNaN(parsed.getTime())) return value;
 
   return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}`;
@@ -61,10 +51,17 @@ const formatReleaseDateTime = (value: string): string => {
 
 const isScheduledFuture = (value: string): boolean => {
   if (!value) return false;
-  const parsed = new Date(value);
+  const parsed = parseLocalDateTime(value);
   if (Number.isNaN(parsed.getTime())) return false;
   return parsed.getTime() > Date.now();
 };
+
+const DAY_HEADERS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const TIME_SLOTS = [
+  '00:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
+  '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00',
+  '21:00', '22:00', '23:00',
+];
 
 const SearchIcon: React.FC = () => (
   <svg
@@ -80,25 +77,9 @@ const SearchIcon: React.FC = () => (
   </svg>
 );
 
-const CalendarIcon: React.FC = () => (
-  <svg
-    className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#9ca3af]"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <path d="M16 2v4M8 2v4M3 10h18" />
-  </svg>
-);
-
 const ClockIcon: React.FC = () => (
   <svg
-    className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#9ca3af]"
+    className="h-3.5 w-3.5 shrink-0 text-[#9ca3af]"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -111,6 +92,240 @@ const ClockIcon: React.FC = () => (
     <path d="M12 7v5l3 2" />
   </svg>
 );
+
+const ChevronIcon: React.FC<{ direction: 'left' | 'right' }> = ({ direction }) => (
+  <svg
+    className="h-3.5 w-3.5"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {direction === 'left' ? (
+      <polyline points="15 18 9 12 15 6" />
+    ) : (
+      <polyline points="9 18 15 12 9 6" />
+    )}
+  </svg>
+);
+
+interface InlineDateTimePickerProps {
+  value: string;
+  onChange: (nextValue: string) => void;
+}
+
+const InlineDateTimePicker: React.FC<InlineDateTimePickerProps> = ({
+  value,
+  onChange,
+}) => {
+  const selectedDate = useMemo(() => parseLocalDateTime(value), [value]);
+  const [viewMonth, setViewMonth] = useState<Date>(
+    () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
+  );
+
+  useEffect(() => {
+    setViewMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+  }, [selectedDate]);
+
+  const currentTimeStr = `${pad2(selectedDate.getHours())}:${pad2(selectedDate.getMinutes())}`;
+
+  const calendarCells = useMemo(() => {
+    const year = viewMonth.getFullYear();
+    const month = viewMonth.getMonth();
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const cells: { date: Date; inMonth: boolean }[] = [];
+
+    for (let i = firstDayIndex - 1; i >= 0; i--) {
+      cells.push({
+        date: new Date(year, month - 1, daysInPrevMonth - i),
+        inMonth: false,
+      });
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      cells.push({
+        date: new Date(year, month, day),
+        inMonth: true,
+      });
+    }
+
+    const remaining = 42 - cells.length;
+    for (let nextDay = 1; nextDay <= remaining; nextDay++) {
+      cells.push({
+        date: new Date(year, month + 1, nextDay),
+        inMonth: false,
+      });
+    }
+
+    return cells;
+  }, [viewMonth]);
+
+  const handleSelectDay = (dayDate: Date) => {
+    const updated = new Date(
+      dayDate.getFullYear(),
+      dayDate.getMonth(),
+      dayDate.getDate(),
+      selectedDate.getHours(),
+      selectedDate.getMinutes()
+    );
+    onChange(formatLocalDateTime(updated));
+    setViewMonth(new Date(dayDate.getFullYear(), dayDate.getMonth(), 1));
+  };
+
+  const handleSelectTime = (timeStr: string) => {
+    const [hh, mm] = timeStr.split(':').map(Number);
+    const updated = new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate(),
+      Number.isNaN(hh) ? 0 : hh,
+      Number.isNaN(mm) ? 0 : mm
+    );
+    onChange(formatLocalDateTime(updated));
+  };
+
+  const now = new Date();
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  const monthLabel = viewMonth.toLocaleString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="rounded-xl border border-[#e5e7eb] bg-white p-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {/* Calendar Grid */}
+        <div className="flex-1">
+          <div className="mb-2 flex items-center justify-between px-0.5">
+            <button
+              type="button"
+              onClick={() =>
+                setViewMonth(
+                  new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1)
+                )
+              }
+              aria-label="Bulan sebelumnya"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#e5e7eb] bg-white text-[#374151] transition hover:bg-[#f9fafb]"
+            >
+              <ChevronIcon direction="left" />
+            </button>
+            <span className="text-[12px] font-semibold text-[#111827]">
+              {monthLabel}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setViewMonth(
+                  new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1)
+                )
+              }
+              aria-label="Bulan berikutnya"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#e5e7eb] bg-white text-[#374151] transition hover:bg-[#f9fafb]"
+            >
+              <ChevronIcon direction="right" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[#9ca3af]">
+            {DAY_HEADERS.map((h) => (
+              <span key={h} className="py-1">
+                {h}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-0.5 grid grid-cols-7 gap-1 text-center text-[12px] tabular-nums">
+            {calendarCells.map(({ date: cellDate, inMonth }, idx) => {
+              const isSelected = isSameDay(cellDate, selectedDate);
+              const isToday = isSameDay(cellDate, now);
+
+              return (
+                <button
+                  key={`${cellDate.toISOString()}-${idx}`}
+                  type="button"
+                  onClick={() => handleSelectDay(cellDate)}
+                  className={`h-7 w-full rounded-md text-[12px] transition ${
+                    isSelected
+                      ? 'bg-[#18181b] font-medium text-white'
+                      : isToday
+                        ? 'bg-[#f3f4f6] font-semibold text-[#111827]'
+                        : inMonth
+                          ? 'text-[#111827] hover:bg-[#f3f4f6]'
+                          : 'text-[#d1d5db] hover:bg-[#f9fafb]'
+                  }`}
+                >
+                  {cellDate.getDate()}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Time Column */}
+        <div className="flex flex-col border-t border-[#eceef2] pt-2.5 sm:w-[122px] sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#374151]">
+              <ClockIcon />
+              Time
+            </span>
+            <button
+              type="button"
+              onClick={() => onChange(getCurrentDateTimeLocal())}
+              className="text-[11px] font-medium text-[#6b7280] hover:text-[#111827]"
+            >
+              Now
+            </button>
+          </div>
+
+          <input
+            type="time"
+            aria-label="Jam custom"
+            value={currentTimeStr}
+            onChange={(e) => handleSelectTime(e.target.value)}
+            className="mb-2 h-7 w-full rounded-md border border-[#e5e7eb] bg-[#fcfcfd] px-2 text-[12px] text-[#111827] tabular-nums outline-none focus:border-[#9ca3af] focus:bg-white"
+          />
+
+          <div className="flex max-h-[154px] flex-col gap-1 overflow-y-auto pr-0.5">
+            {TIME_SLOTS.map((slot) => {
+              const active = currentTimeStr === slot;
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => handleSelectTime(slot)}
+                  className={`rounded-md px-2 py-1 text-left text-[12px] tabular-nums transition ${
+                    active
+                      ? 'bg-[#18181b] font-medium text-white'
+                      : 'text-[#374151] hover:bg-[#f3f4f6]'
+                  }`}
+                >
+                  {slot}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-2.5 flex items-center justify-between border-t border-[#eceef2] pt-2 text-[11px]">
+        <span className="text-[#6b7280]">Terpilih:</span>
+        <span className="font-medium text-[#111827] tabular-nums">
+          {formatReleaseDateTime(value)}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const EyeIcon: React.FC = () => (
   <svg
@@ -168,12 +383,12 @@ const ArticlePage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Pop-up Create / Edit Article
+  // Pop-up Create / Edit 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<ArticleFormState>(emptyForm);
 
-  // Pop-up Baca Detail
+  // Pop-up Read Detail
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
 
   const filteredArticles = useMemo(() => {
@@ -259,12 +474,6 @@ const ArticlePage: React.FC = () => {
     }
   };
 
-  const { date: releaseDatePart, time: releaseTimePart } = splitDateTime(
-    formData.releaseDate
-  );
-  const nowLocal = getCurrentDateTimeLocal();
-  const tomorrowMorningLocal = getTomorrowMorningDateTimeLocal();
-
   return (
     <section
       aria-labelledby="article-page-title"
@@ -341,7 +550,7 @@ const ArticlePage: React.FC = () => {
 
       {viewMode === 'list' ? (
         <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
-          <div className="grid min-w-[740px] grid-cols-[1fr_170px_195px_130px] items-center border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
+          <div className="grid min-w-[780px] grid-cols-[minmax(0,1fr)_170px_190px_120px] items-center gap-3 border-b border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
             <span>NAME</span>
             <span>AUTHOR</span>
             <span>RELEASE TIME</span>
@@ -359,9 +568,9 @@ const ArticlePage: React.FC = () => {
                 return (
                   <div
                     key={article.id}
-                    className="grid min-w-[740px] grid-cols-[1fr_170px_195px_130px] items-center px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
+                    className="grid min-w-[780px] grid-cols-[minmax(0,1fr)_170px_190px_120px] items-center gap-3 px-5 py-3.5 text-[13px] hover:bg-[#f9fafb]"
                   >
-                    <div className="flex items-center gap-3 pr-4">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span className="h-3 w-3 shrink-0 rounded-full border border-dashed border-[#9ca3af]" />
                       {article.imageUrl && (
                         <img
@@ -370,17 +579,23 @@ const ArticlePage: React.FC = () => {
                           className="h-9 w-12 shrink-0 rounded-md border border-[#e5e7eb] object-cover"
                         />
                       )}
-                      <span className="truncate font-semibold text-[#111827]">
+                      <span
+                        title={article.title}
+                        className="min-w-0 flex-1 truncate font-semibold text-[#111827]"
+                      >
                         {article.title}
                       </span>
                     </div>
 
-                    <span className="truncate text-[#4b5563]">
+                    <span
+                      title={article.author}
+                      className="min-w-0 truncate text-[#4b5563]"
+                    >
                       {article.author}
                     </span>
 
-                    <div className="flex flex-col text-[12px]">
-                      <span className="text-[#374151] tabular-nums">
+                    <div className="flex min-w-0 flex-col text-[12px]">
+                      <span className="truncate text-[#374151] tabular-nums">
                         {formatReleaseDateTime(article.releaseDate)}
                       </span>
                       <span
@@ -455,14 +670,17 @@ const ArticlePage: React.FC = () => {
 
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2 text-[12px] text-[#6b7280]">
-                      <span className="truncate">{article.author}</span>
+                      <span className="min-w-0 truncate">{article.author}</span>
                       <span className="shrink-0 tabular-nums">
                         {formatReleaseDateTime(article.releaseDate)}
                       </span>
                     </div>
 
                     <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <h2 className="line-clamp-1 text-[16px] font-semibold text-[#111827]">
+                      <h2
+                        title={article.title}
+                        className="min-w-0 flex-1 truncate text-[16px] font-semibold text-[#111827]"
+                      >
                         {article.title}
                       </h2>
                       <span
@@ -581,89 +799,16 @@ const ArticlePage: React.FC = () => {
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="block text-[12px] font-medium text-[#374151]">
-                      Jadwal Rilis <span className="text-[#dc2626]">*</span>
-                    </label>
-                    <div className="inline-flex items-center gap-1 rounded-lg border border-[#e5e7eb] bg-white p-0.5 text-[11px]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            releaseDate: nowLocal,
-                          }))
-                        }
-                        className={`rounded-md px-2 py-0.5 font-medium transition ${
-                          formData.releaseDate === nowLocal
-                            ? 'bg-[#18181b] text-white'
-                            : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#111827]'
-                        }`}
-                      >
-                        Sekarang
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            releaseDate: tomorrowMorningLocal,
-                          }))
-                        }
-                        className={`rounded-md px-2 py-0.5 font-medium transition ${
-                          formData.releaseDate === tomorrowMorningLocal
-                            ? 'bg-[#18181b] text-white'
-                            : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#111827]'
-                        }`}
-                      >
-                        Besok 08:00
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="mt-1.5 rounded-xl border border-[#eceef2] bg-white p-2">
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_132px]">
-                      <div className="flex h-8 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#fcfcfd] px-2.5 transition focus-within:border-[#9ca3af] focus-within:bg-white">
-                        <CalendarIcon />
-                        <input
-                          type="date"
-                          required
-                          aria-label="Tanggal rilis"
-                          value={releaseDatePart}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              releaseDate: joinDateTime(
-                                e.target.value,
-                                splitDateTime(prev.releaseDate).time
-                              ),
-                            }))
-                          }
-                          className="h-full w-full bg-transparent text-[12px] text-[#111827] tabular-nums outline-none"
-                        />
-                      </div>
-
-                      <div className="flex h-8 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#fcfcfd] px-2.5 transition focus-within:border-[#9ca3af] focus-within:bg-white">
-                        <ClockIcon />
-                        <input
-                          type="time"
-                          required
-                          aria-label="Jam rilis"
-                          value={releaseTimePart}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              releaseDate: joinDateTime(
-                                splitDateTime(prev.releaseDate).date ||
-                                  nowLocal.split('T')[0],
-                                e.target.value
-                              ),
-                            }))
-                          }
-                          className="h-full w-full bg-transparent text-[12px] text-[#111827] tabular-nums outline-none"
-                        />
-                      </div>
-                    </div>
+                  <label className="block text-[12px] font-medium text-[#374151]">
+                    Jadwal Rilis <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <div className="mt-1.5">
+                    <InlineDateTimePicker
+                      value={formData.releaseDate}
+                      onChange={(nextValue) =>
+                        setFormData((prev) => ({ ...prev, releaseDate: nextValue }))
+                      }
+                    />
                   </div>
                 </div>
 
