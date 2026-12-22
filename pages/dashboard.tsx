@@ -1,31 +1,22 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { withBasePath } from '../lib/site-path';
-import { Agents } from './components/Dashboard/Agents';
+import { Articles } from './components/Dashboard/Articles';
 import ArticlePage from './components/Dashboard/ArticlePage';
 import { MatricGrid } from './components/Dashboard/MatricGrid';
 import { RecentRun } from './components/Dashboard/RecentRuns';
 import { SideBar } from './components/Dashboard/Sidebar';
 import { TaskChart } from './components/Dashboard/TaskChart';
-import { CHART_DATA, INITIAL_AGENTS, METRICS, RECENT_RUNS } from './components/Dashboard/data';
-import type { AgentCardItem, NavId, PeriodRange } from './components/Dashboard/types';
+import { CHART_DATA, INITIAL_ARTICLES, METRICS, RECENT_RUNS } from './components/Dashboard/data';
+import type { NavId, PeriodRange } from './components/Dashboard/types';
 
 const Dashboard: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<NavId>('dashboard');
   const [period, setPeriod] = useState<PeriodRange>('Jan – Jun');
   const [runsSearch, setRunsSearch] = useState('');
-  const [agentSearch, setAgentSearch] = useState('');
+  const [articleSearch, setArticleSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [showUpgrade, setShowUpgrade] = useState(true);
-  const [agents, setAgents] = useState<AgentCardItem[]>(INITIAL_AGENTS);
-  const [runningId, setRunningId] = useState<string | null>(null);
-  const runResetTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (runResetTimerRef.current !== null) {
-      window.clearTimeout(runResetTimerRef.current);
-    }
-  }, []);
 
   const filteredRuns = useMemo(() => {
     const q = runsSearch.trim().toLowerCase();
@@ -38,46 +29,17 @@ const Dashboard: React.FC = () => {
     );
   }, [runsSearch]);
 
-  const filteredAgents = useMemo(() => {
-    const q = agentSearch.trim().toLowerCase();
-    return agents.filter(
-      (a) =>
-        (category === 'All' || a.category === category) &&
-        (!q || a.name.toLowerCase().includes(q) || a.description.toLowerCase().includes(q))
+  const filteredArticles = useMemo(() => {
+    const q = articleSearch.trim().toLowerCase();
+    return INITIAL_ARTICLES.filter(
+      (article) =>
+        (category === 'All' || article.category === category) &&
+        (!q ||
+          article.title.toLowerCase().includes(q) ||
+          article.description.toLowerCase().includes(q) ||
+          article.category.toLowerCase().includes(q))
     );
-  }, [agents, category, agentSearch]);
-
-  const handleRunAgent = (agent: AgentCardItem) => {
-    setRunningId(agent.id);
-    setAgents((prev) =>
-      prev.map((item) => {
-        if (item.id !== agent.id) return item;
-        const count = parseInt(item.runsLabel.replace('+', ''), 10) || 0;
-        return { ...item, runsLabel: `${count + 1}+` };
-      })
-    );
-    if (runResetTimerRef.current !== null) {
-      window.clearTimeout(runResetTimerRef.current);
-    }
-    runResetTimerRef.current = window.setTimeout(() => {
-      setRunningId((curr) => (curr === agent.id ? null : curr));
-      runResetTimerRef.current = null;
-    }, 900);
-  };
-
-  const handleNewAgent = () => {
-    setAgents((prev) => [
-      ...prev,
-      {
-        id: `custom-${Date.now()}`,
-        name: `Custom Agent #${prev.length + 1}`,
-        description: 'Automates recurring workflows with custom rules',
-        runsLabel: '1+',
-        category: 'Analytics',
-        iconType: 'chart',
-      },
-    ]);
-  };
+  }, [category, articleSearch]);
 
   return (
     <div className="min-h-screen w-full bg-[#f3f4f6] text-[#111827] antialiased lg:p-3">
@@ -107,12 +69,36 @@ const Dashboard: React.FC = () => {
               </button>
 
               <div className="flex items-center gap-2 text-[13px] font-medium text-[#111827]">
-                <svg className="h-3.5 w-3.5 text-[#6b7280]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                </svg>
+                {activeNav === 'Article' ? (
+                  <svg
+                    className="h-3.5 w-3.5 text-[#6b7280]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    <path d="M8 7h8M8 11h8" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="h-3.5 w-3.5 text-[#6b7280]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                )}
                 <span>{activeNav === 'Article' ? 'Article' : 'Dashboard'}</span>
               </div>
             </div>
@@ -133,6 +119,26 @@ const Dashboard: React.FC = () => {
                     <button
                       type="button"
                       className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition hover:bg-[#f9fafb]"
+                      onClick={() => {
+                        const csv = [
+                          ['Workflow', 'Agent', 'Status', 'Time'],
+                          ...RECENT_RUNS.map(({ workflow, agent, status, time }) => [
+                            workflow,
+                            agent,
+                            status,
+                            time,
+                          ]),
+                        ]
+                          .map((row) => row.map((value) => `"${value.replaceAll('"', '""')}"`).join(','))
+                          .join('\n');
+                        const file = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+                        const url = window.URL.createObjectURL(file);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = 'dashboard-export.csv';
+                        link.click();
+                        window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
+                      }}
                     >
                       <svg className="h-3.5 w-3.5 text-[#374151]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
@@ -142,7 +148,8 @@ const Dashboard: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={handleNewAgent}
+                      disabled
+                      title="Fungsi ini belum tersedia"
                       className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white shadow-xs transition hover:bg-[#27272a]"
                     >
                       <span className="text-[15px] leading-none">+</span>
@@ -158,14 +165,13 @@ const Dashboard: React.FC = () => {
                   <RecentRun runs={filteredRuns} search={runsSearch} onSearchChange={setRunsSearch} />
                 </section>
 
-                <Agents
-                  agents={filteredAgents}
-                  search={agentSearch}
+                <Articles
+                  articles={filteredArticles}
+                  search={articleSearch}
                   category={category}
-                  runningId={runningId}
-                  onSearchChange={setAgentSearch}
+                  onSearchChange={setArticleSearch}
                   onCategoryChange={setCategory}
-                  onRunAgent={handleRunAgent}
+                  onManageArticles={() => setActiveNav('Article')}
                 />
               </div>
             )}
