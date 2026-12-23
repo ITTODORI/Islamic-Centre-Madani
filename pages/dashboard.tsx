@@ -151,7 +151,7 @@ const Dashboard: React.FC = () => {
                       type="button"
                       disabled
                       title="Fungsi ini belum tersedia"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white shadow-xs transition hover:bg-[#27272a]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.45),0_2px_6px_-1px_rgba(24,24,27,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)] transition hover:-translate-y-0.5 hover:bg-[#27272a] hover:shadow-[0_12px_24px_-4px_rgba(24,24,27,0.52),0_4px_10px_-2px_rgba(24,24,27,0.35),inset_0_1px_0_0_rgba(255,255,255,0.22)]"
                     >
                       <span className="text-[15px] leading-none">+</span>
                       <span>New agent</span>
