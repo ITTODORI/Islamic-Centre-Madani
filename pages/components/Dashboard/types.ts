@@ -1,14 +1,14 @@
 export type NavId =
   | 'search'
-  | 'reports'
-  | 'runs'
   | 'dashboard'
   | 'analytics'
+  | 'reports'
   | 'agents'
   | 'workflows'
-  | 'models'
-  | 'Article'
-  | 'settings';
+  | 'article'
+  | 'setting';
+
+export type FolderId = 'social-media' | 'research' | 'product';
 
 export type PeriodRange = 'Jan – Jun' | 'Jul – Dec';
 export type RunStatus = 'Done' | 'Review' | 'Running';
