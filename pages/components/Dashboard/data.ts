@@ -1,16 +1,32 @@
-import type { ArticleCardItem, ChartPoint, MetricItem, NavId, PeriodRange, RecentRunItem } from './types';
+import type {
+  ArticleCardItem,
+  ChartPoint,
+  FolderId,
+  MetricItem,
+  NavId,
+  PeriodRange,
+  RecentRunItem,
+} from './types';
 
-export const NAV_ITEMS: { id: NavId; label: string; shortcut?: string }[] = [
+export const PRIMARY_NAV_ITEMS: { id: NavId; label: string; shortcut?: string }[] = [
+  { id: 'search', label: 'Search', shortcut: '/' },
   { id: 'dashboard', label: 'Dashboard' },
-  { id: 'runs', label: 'Runs' },
   { id: 'analytics', label: 'Analytics' },
-  { id: 'agents', label: 'Agents' },
-  { id: 'workflows', label: 'Workflows' },
   { id: 'reports', label: 'Reports' },
-  { id: 'Article', label: 'Artikel' },
 ];
 
-export const FOLDERS = ['Social Media', 'Research', 'Product'];
+export const SECONDARY_NAV_ITEMS: { id: NavId; label: string }[] = [
+  { id: 'agents', label: 'Agents' },
+  { id: 'workflows', label: 'Workflows' },
+  { id: 'article', label: 'Article' },
+  { id: 'setting', label: 'Setting' },
+];
+
+export const FOLDERS: { id: FolderId; label: string }[] = [
+  { id: 'social-media', label: 'Social Media' },
+  { id: 'research', label: 'Research' },
+  { id: 'product', label: 'Product' },
+];
 
 export const METRICS: MetricItem[] = [
   { id: 'agents', label: 'Active agents', value: '24', iconType: 'doc' },
