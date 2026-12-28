@@ -1,39 +1,28 @@
 import React from 'react';
-import type { NavId } from './types';
 import { FOLDERS, PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from './data';
+import type { FolderId, NavId } from './types';
 
 interface SideBarProps {
   activeNav: NavId;
+  activeFolder?: FolderId | null;
   showUpgrade: boolean;
   mobileOpen: boolean;
   logoSrc?: string;
   onSelectNav: (id: NavId) => void;
+  onSelectFolder?: (id: FolderId) => void;
+  onCreateFolder?: () => void;
   onDismissUpgrade: () => void;
   onCloseMobile: () => void;
 }
 
 const NavIcon: React.FC<{ id: NavId; active: boolean }> = ({ id, active }) => {
   const cls = `h-4 w-4 shrink-0 ${active ? 'text-[#111827]' : 'text-[#6b7280]'}`;
+
   if (id === 'search') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
         <circle cx="11" cy="11" r="7.5" />
         <path d="M21 21l-4.35-4.35" />
-      </svg>
-    );
-  }
-  if (id === 'reports') {
-    return (
-      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <path d="M14 2v6h6M8 13h8M8 17h5" />
-      </svg>
-    );
-  }
-  if (id === 'runs') {
-    return (
-      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <polygon points="6 4 20 12 6 20 6 4" />
       </svg>
     );
   }
@@ -51,6 +40,14 @@ const NavIcon: React.FC<{ id: NavId; active: boolean }> = ({ id, active }) => {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
         <path d="M4 19V9m6 10V5m6 14v-7m4 7v-4" />
+      </svg>
+    );
+  }
+  if (id === 'reports') {
+    return (
+      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6M8 13h8M8 17h5" />
       </svg>
     );
   }
@@ -72,14 +69,7 @@ const NavIcon: React.FC<{ id: NavId; active: boolean }> = ({ id, active }) => {
       </svg>
     );
   }
-  if (id === 'models') {
-    return (
-      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M12 2L3 7l9 5 9-5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5" />
-      </svg>
-    );
-  }
-  if (id === 'Article') {
+  if (id === 'article') {
     return (
       <svg
         className={cls}
@@ -144,9 +134,12 @@ const NavItems: React.FC<{
 
 const SidebarBody: React.FC<Omit<SideBarProps, 'mobileOpen'>> = ({
   activeNav,
+  activeFolder = null,
   showUpgrade,
   logoSrc = '/src/Logo.svg',
   onSelectNav,
+  onSelectFolder,
+  onCreateFolder,
   onDismissUpgrade,
   onCloseMobile,
 }) => (
@@ -178,26 +171,46 @@ const SidebarBody: React.FC<Omit<SideBarProps, 'mobileOpen'>> = ({
         />
       </nav>
 
-      <div className="mt-1 space-y-1 border-t border-[#e1e4e7] pt-2">
-        {FOLDERS.map((folder) => (
-          <button
-            key={folder}
-            type="button"
-            onClick={onCloseMobile}
-            className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[#4b5563] transition hover:bg-[#eef0f3] hover:text-[#111827]"
-          >
-            <span className="flex items-center gap-2.5">
-              <svg className="h-4 w-4 text-[#6b7280]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
-              </svg>
-              <span className="truncate">{folder}</span>
-            </span>
-            <span className="text-xs text-[#9ca3af]">›</span>
-          </button>
-        ))}
+      <div className="mt-1 space-y-1 border-t border-[#e1e4e7] pt-2" aria-label="Folders Navigation">
+        {FOLDERS.map((folder) => {
+          const isFolderActive = activeFolder === folder.id;
+          return (
+            <button
+              key={folder.id}
+              type="button"
+              onClick={() => {
+                onSelectFolder?.(folder.id);
+                onCloseMobile();
+              }}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] transition ${
+                isFolderActive
+                  ? 'bg-white font-medium text-[#111827] shadow-[0_2px_8px_rgba(17,24,39,0.08)] ring-1 ring-[#e5e7eb]/70'
+                  : 'text-[#4b5563] hover:bg-[#eef0f3] hover:text-[#111827]'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <svg
+                  className={`h-4 w-4 ${isFolderActive ? 'text-[#111827]' : 'text-[#6b7280]'}`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                </svg>
+                <span className="truncate">{folder.label}</span>
+              </span>
+              <span className="text-xs text-[#9ca3af]">›</span>
+            </button>
+          );
+        })}
 
         <button
           type="button"
+          onClick={() => {
+            onCreateFolder?.();
+            onCloseMobile();
+          }}
           className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] text-[#6b7280] transition hover:bg-[#eef0f3] hover:text-[#111827]"
         >
           <svg className="h-4 w-4 text-[#9ca3af]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
