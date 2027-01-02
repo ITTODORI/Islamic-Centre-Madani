@@ -5,6 +5,8 @@ import type {
   MetricItem,
   NavId,
   PeriodRange,
+  ProgramStatus,
+  RecentProgramItem,
   RecentRunItem,
 } from './types';
 
@@ -61,6 +63,21 @@ export const RECENT_RUNS: RecentRunItem[] = [
   { id: '4', workflow: 'Ticket triage', agent: 'Support', agentRole: 'support', status: 'Done', time: '07:55' },
   { id: '5', workflow: 'SEO audit', agent: 'Researcher', agentRole: 'researcher', status: 'Done', time: '07:30' },
 ];
+
+export const RECENT_PROGRAMS: RecentProgramItem[] = [
+  { id: '1', program: 'Kajian Ahad Pagi', category: 'Dakwah & Kajian', status: 'Upcoming', dateTime: 'Jan 10, 2027 · 07:00 WIB', donationCollected: 0 },
+  { id: '2', program: 'Kelas Tahsin Madani', category: 'Pendidikan', status: 'Open', dateTime: 'Jan 12, 2027 · 16:00 WIB', donationCollected: 2750000 },
+  { id: '3', program: 'Paket Pangan Keluarga', category: 'Sosial', status: 'Ongoing', dateTime: 'Jan 15, 2027 · 09:00 WIB', donationCollected: 12850000 },
+  { id: '4', program: 'Pendampingan UMKM', category: 'Pemberdayaan', status: 'Upcoming', dateTime: 'Jan 20, 2027 · 10:00 WIB', donationCollected: 5000000 },
+  { id: '5', program: 'Santunan Anak Yatim', category: 'Sosial', status: 'Completed', dateTime: 'Dec 28, 2026 · 09:00 WIB', donationCollected: 18750000 },
+];
+
+export const PROGRAM_STATUS_LABELS: Record<ProgramStatus, string> = {
+  Upcoming: 'Akan datang',
+  Open: 'Pendaftaran',
+  Ongoing: 'Berlangsung',
+  Completed: 'Selesai',
+};
 
 export const INITIAL_ARTICLES: ArticleCardItem[] = [
   {
