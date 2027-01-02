@@ -13,6 +13,7 @@ export type FolderId = 'social-media' | 'research' | 'product';
 export type PeriodRange = 'Jan – Jun' | 'Jul – Dec';
 export type RunStatus = 'Done' | 'Review' | 'Running';
 export type MetricIconType = 'doc' | 'check' | 'stack' | 'badge';
+export type ProgramStatus = 'Upcoming' | 'Open' | 'Ongoing' | 'Completed';
 
 export interface MetricItem {
   id: string;
@@ -34,6 +35,15 @@ export interface RecentRunItem {
   agentRole: 'researcher' | 'writer' | 'analyst' | 'support';
   status: RunStatus;
   time: string;
+}
+
+export interface RecentProgramItem {
+  id: string;
+  program: string;
+  category: string;
+  status: ProgramStatus;
+  dateTime: string;
+  donationCollected: number;
 }
 
 export interface ArticleCardItem {
